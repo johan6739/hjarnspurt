@@ -56,6 +56,7 @@ canvas.bars{width:100%;height:170px;display:block}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--soft);font-size:13px;font-weight:700;margin-top:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .scroll{overflow-x:auto}
+.games{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.games a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:800;font-size:14px;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:999px;min-height:40px}.games a[aria-current=page]{background:var(--sun);color:#14162b}
 </style>
 </head>
 <body>
@@ -70,7 +71,7 @@ canvas.bars{width:100%;height:170px;display:block}
 </div>
 <script>
 'use strict';
-const VERSION='v1.5';
+const VERSION='v1.6';
 const L={
 sv:{title:'Älgjakt',sub:'En älg springer förbi på okänt avstånd. Följ med i kikarsiktet, håll rätt förhåll och skjut. Kulan är en .308 Win på 12 g – den behöver tid att nå fram.',
  how:'Så jagar du',h1:'Håll telefonen bekvämt. Luta (eller vrid) för att svänga med geväret.',h2:'Avståndet till älgen visas överst. Pilen visar var älgen är.',h3:'Sikta framför älgen så att kulan och älgen möts. Tryck på skärmen för att skjuta – ett skott per älg.',h4:'Träff i hjärta/lungor ger 5 eller 4 poäng. Annan träff i kroppen är ett skadskott (1 poäng). 10 älgar per jakt, och de blir snabbare och längre bort.',
@@ -132,6 +133,8 @@ fi:'<svg viewBox="0 0 18 11"><rect width="18" height="11" fill="#fff"/><rect x="
 en:'<svg viewBox="0 0 60 30"><clipPath id="uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#uk)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
 de:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#c8102e"/><rect y="2" width="9" height="2" fill="#fff"/></svg>'
 };
+const GAMES=[['hj','../','🧠',{sv:'Hjärnspurt',fi:'Aivospurtti',en:'Brain Sprint',de:'Hirnsprint'}],['st','../sikta/','🎯',{sv:'Stadig hand',fi:'Vakaa käsi',en:'Steady Hand',de:'Ruhige Hand'}],['al','../alg/','🫎',{sv:'Älgjakt',fi:'Hirvijahti',en:'Moose Hunt',de:'Elchjagd'}]];
+const gamesNav=cur=>`<nav class="games" aria-label="Spel / Pelit / Games / Spiele">${GAMES.map(([id,href,ic,n])=>`<a href="${href}"${id===cur?' aria-current="page"':''}>${ic} ${n[S.lang]||n.en}</a>`).join('')}</nav>`;
 const KEY='algjakt.v1';
 let S={lang:'sv',diff:'normal',ctl:'tilt',ring:true,steady:'mid',zoom:6,plays:{},best:{},hist:[]};
 try{const sh=JSON.parse(localStorage.getItem('stadighand.v1')||'{}');if(sh.lang)S.lang=sh.lang;if(sh.ctl)S.ctl=sh.ctl}catch(e){}
@@ -198,6 +201,7 @@ function menu(){
   document.documentElement.lang=S.lang;document.title=t('title');
   const b=S.best[S.diff];
   app.innerHTML=`<header class="hero"><div class="wrap">
+  ${gamesNav('al')}
   <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
   <h1>🫎 ${t('title')}</h1><p>${t('sub')}</p>
   <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div>
@@ -205,7 +209,7 @@ function menu(){
   <div class="diff" role="group" aria-label="${t('shown')}"><span>${t('shown')}</span>${[1,0].map(d=>`<button data-r="${d}" aria-pressed="${S.ring==!!d}">${t(d?'yes':'no')}</button>`).join('')}</div>
   <div class="diff" role="group" aria-label="${t('zoomL')}"><span>${t('zoomL')}</span>${[4,6,8].map(d=>`<button data-z="${d}" aria-pressed="${(+S.zoom||6)===d}">${d}×</button>`).join('')}</div>
   <div class="diff" role="group" aria-label="${t('weight')}"><span>${t('weight')}</span>${['low','mid','high'].map(d=>`<button data-w="${d}" aria-pressed="${(S.steady||'mid')===d}">${t('w_'+d)}</button>`).join('')}</div>
-  <p class="credit">Prompted by Johan · made by Claude · ${VERSION}</p><a class="back" href="../sikta/">${t('steady')}</a></div></header>
+  <p class="credit">Prompted by Johan · made by Claude · ${VERSION}</p></div></header>
   <main class="wrap">
   <button class="go" id="go">${t('start')} ▶</button>
   <div class="card" style="margin-top:16px"><div class="stats">
