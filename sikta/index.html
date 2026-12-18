@@ -58,6 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
 td:first-child,th:first-child{text-align:left}
 th{color:var(--soft);font-weight:700}
+.games{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.games a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:800;font-size:14px;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:999px;min-height:40px}.games a[aria-current=page]{background:var(--sun);color:#14162b}
 </style>
 </head>
 <body>
@@ -121,6 +122,8 @@ fi:'<svg viewBox="0 0 18 11"><rect width="18" height="11" fill="#fff"/><rect x="
 en:'<svg viewBox="0 0 60 30"><clipPath id="uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#uk)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
 de:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#c8102e"/><rect y="2" width="9" height="2" fill="#fff"/></svg>'
 };
+const GAMES=[['hj','../','🧠',{sv:'Hjärnspurt',fi:'Aivospurtti',en:'Brain Sprint',de:'Hirnsprint'}],['st','../sikta/','🎯',{sv:'Stadig hand',fi:'Vakaa käsi',en:'Steady Hand',de:'Ruhige Hand'}],['al','../alg/','🫎',{sv:'Älgjakt',fi:'Hirvijahti',en:'Moose Hunt',de:'Elchjagd'}]];
+const gamesNav=cur=>`<nav class="games" aria-label="Spel / Pelit / Games / Spiele">${GAMES.map(([id,href,ic,n])=>`<a href="${href}"${id===cur?' aria-current="page"':''}>${ic} ${n[S.lang]||n.en}</a>`).join('')}</nav>`;
 const KEY='stadighand.v1';
 let S={lang:'sv',diff:'normal',ctl:'tilt',plays:{},best:{},hist:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -169,11 +172,12 @@ function menu(){
   document.documentElement.lang=S.lang;document.title=t('title');
   const b=S.best[S.diff];
   app.innerHTML=`<header class="hero"><div class="wrap">
+  ${gamesNav('st')}
   <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
   <h1>🎯 ${t('title')}</h1><p>${t('sub')}</p>
   <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div>
   <div class="diff" role="group" aria-label="${t('ctl')}"><span>${t('ctl')}</span>${['tilt','turn'].map(d=>`<button data-c="${d}" aria-pressed="${S.ctl===d}">${t('c_'+d)}</button>`).join('')}</div>
-  <p class="credit">Prompted by Johan · made by Claude · v1.4</p><a class="back" href="../">${t('back')}</a><a class="back" href="../alg/">${t('moose')}</a></div></header>
+  <p class="credit">Prompted by Johan · made by Claude · v1.5</p></div></header>
   <main class="wrap">
   <button class="go" id="go">${t('start')} ▶</button>
   <div class="card" style="margin-top:16px"><div class="stats">
@@ -371,7 +375,7 @@ function finish(){
   save();
   const v=total>=90?'v1':total>=70?'v2':total>=40?'v3':'v4';
   app.innerHTML=`<header class="hero"><div class="wrap"><h1>${t('results')}</h1><p class="big" style="font-size:44px;margin-top:8px">${fmt(total)} <span style="font-size:20px;opacity:.8">/ 109</span></p>
-   ${isBest?`<p style="font-weight:800">⭐ ${t('newBest')}</p>`:''}<p class="verdict">${t(v)}</p><p class="credit">Prompted by Johan · made by Claude · v1.4</p></div></header>
+   ${isBest?`<p style="font-weight:800">⭐ ${t('newBest')}</p>`:''}<p class="verdict">${t(v)}</p><p class="credit">Prompted by Johan · made by Claude · v1.5</p></div></header>
   <main class="wrap">
    <div class="card"><div class="stats">
     <div class="stat"><b>${fmt(total/10)}</b><span>${t('avg')}</span></div>
