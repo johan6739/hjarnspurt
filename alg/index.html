@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Älgjakt</title>
+<meta name="theme-color" content="#14162b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1230;--ink:#f2f3ff;--soft:#aab0d6;--card:#1a1f4a;--line:#2b3166;--blue:#2747e0;--sun:#ffc83d;--sky:#56b4e9;--orange:#e69f00}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{background:var(--blue);color:#fff;padding:18px 0 24px}
+.flags{display:flex;flex-wrap:wrap;gap:8px}
+.flag{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:6px 12px 6px 8px;border-radius:999px;min-height:44px;font-weight:800;font-size:14px}
+.flag svg{width:30px;height:20px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.flag[aria-pressed=true]{background:#fff;color:var(--blue)}
+.hero h1{font-size:clamp(34px,8vw,56px);margin-top:18px}
+.hero p{margin:6px 0 0;max-width:56ch}
+.credit{font-size:13px;opacity:.8;margin-top:10px!important}
+.back{display:inline-block;color:#fff;opacity:.85;font-weight:800;margin-top:12px;margin-right:16px;font-size:14px}
+.diff{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-weight:800}
+.diff button{background:rgba(255,255,255,.14);padding:8px 16px;border-radius:999px;min-height:44px}
+.diff button[aria-pressed=true]{background:var(--sun);color:#14162b}
+main{padding:20px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:8px}
+ol.how{margin:0;padding-left:22px}ol.how li{margin:4px 0}
+.go{display:block;width:100%;background:var(--sun);color:#14162b;font-family:Fredoka,sans-serif;font-weight:700;font-size:26px;padding:16px;border-radius:16px;min-height:64px}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.06);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:Fredoka,sans-serif;font-size:28px;line-height:1.1}
+.stat span{color:var(--soft);font-size:13px;font-weight:700}
+#play{position:fixed;inset:0;background:#000;touch-action:none;display:none}
+#play.on{display:block}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;font-weight:800;pointer-events:none;text-shadow:0 1px 3px #000;gap:10px}
+.hud .big{font-size:22px}
+.dist{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 44px);text-align:center;pointer-events:none;font-family:Fredoka,sans-serif;font-size:26px;color:var(--sun);text-shadow:0 1px 4px #000}
+.msg{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);text-align:center;font-weight:800;padding:0 16px;pointer-events:none;text-shadow:0 1px 3px #000;white-space:pre-line}
+.quit{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:rgba(255,255,255,.15);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:800;min-height:44px}
+.fire{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 110px);background:var(--sun);color:#14162b;font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;padding:12px 34px;border-radius:999px;display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--soft);font-weight:700}
+.verdict{font-size:18px;font-weight:800;margin-top:10px}
+canvas.bars{width:100%;height:170px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--soft);font-size:13px;font-weight:700;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="play">
+  <canvas id="cv"></canvas>
+  <div class="hud"><div id="hShot"></div><div class="big" id="hScore"></div></div>
+  <div class="dist" id="hDist"></div>
+  <div class="msg" id="hMsg"></div>
+  <button class="fire" id="fireBtn"></button>
+  <button class="quit" id="quitBtn"></button>
+</div>
+<script>
+'use strict';
+const VERSION='v1.0';
+const L={
+sv:{title:'Älgjakt',sub:'En älg springer förbi på okänt avstånd. Följ med i kikarsiktet, håll rätt förhåll och skjut. Kulan är en .308 Win på 12 g – den behöver tid att nå fram.',
+ how:'Så jagar du',h1:'Håll telefonen bekvämt. Luta (eller vrid) för att svänga med geväret.',h2:'Avståndet till älgen visas överst. Pilen visar var älgen är.',h3:'Sikta framför älgen så att kulan och älgen möts. Tryck på skärmen för att skjuta – ett skott per älg.',h4:'Träff i hjärta/lungor ger 5 eller 4 poäng. Annan träff i kroppen är ett skadskott (1 poäng). 10 älgar per jakt, och de blir snabbare och längre bort.',
+ diff:'Svårighet',d_easy:'Lätt',d_normal:'Normal',d_hard:'Svår',ctl:'Styrning',c_tilt:'Luta',c_turn:'Vrid',start:'Starta jakten',level:'Nivå',plays:'Jakter',best:'Bästa jakt',
+ ball:'Ballistik',ballTxt:'.308 Win, 12 g (185 gr) mjukspetskula, utgångshastighet ca 780 m/s, BC 0,31 (G1). Inskjuten på 100 m, kikarsikte 4×, siktlinje 4,5 cm över loppet.',
+ rng:'Avstånd',tof:'Flygtid',vel:'Hastighet',drop:'Kulbana',lead15:'Förhåll vid 15 km/h',lead30:'vid 30 km/h',
+ moose:'Älg',dist:'Avstånd',find:'Leta upp älgen – följ pilen',tap:'Tryck för att skjuta',click:'Klicka eller mellanslag för att skjuta',fire:'Skjut',quit:'Avsluta',
+ ready:'Gör dig redo …',gone:'Älgen kom undan',z5:'Hjärta/lungor! 5',z4:'Lungskott 4',z1:'Skadskott 1',z0:'Bom',
+ ahead:'för långt fram',behind:'för kort förhåll',high:'högt',low:'lågt',needLead:'Behövde förhåll',yourLead:'Ditt förhåll',
+ results:'Jaktresultat',total:'Poäng',avgErr:'Snittfel i förhåll',clean:'Rena skott',wound:'Skadskott',again:'Jaga igen',menu:'Meny',
+ colN:'Älg',colD:'Avst.',colV:'Fart',colNeed:'Behövs',colYou:'Du',colPts:'Poäng',kmh:'km/h',m:'m',cm:'cm',s:'s',
+ v1:'Mästerjägare! Du läser älgen perfekt.',v2:'Bra jakt – köttet är i frysen.',v3:'Du träffar, men förhållet behöver tränas.',v4:'Älgarna klarade sig. Träna förhållet och försök igen.',
+ tipBehind:'Tips: Du skjuter oftast bakom älgen. Håll längre förhåll och fortsätt svänga när du trycker.',tipAhead:'Tips: Du skjuter oftast framför älgen. Minska förhållet något.',tipOk:'Tips: Bra förhåll! Fortsätt svänga med även efter skottet.',
+ steady:'← Stadig hand',newBest:'Nytt rekord!',shown:'Visa träffzon'},
+fi:{title:'Hirvijahti',sub:'Hirvi juoksee ohi tuntemattomalla etäisyydellä. Seuraa kiikaritähtäimellä, pidä oikea ennakko ja ammu. Luoti on 12 g:n .308 Win – sillä kestää hetki ehtiä perille.',
+ how:'Näin metsästät',h1:'Pidä puhelinta mukavasti. Kallista (tai käännä) heilauttaaksesi kivääriä.',h2:'Etäisyys hirveen näkyy ylhäällä. Nuoli näyttää, missä hirvi on.',h3:'Tähtää hirven eteen niin, että luoti ja hirvi kohtaavat. Napauta ampuaksesi – yksi laukaus per hirvi.',h4:'Osuma sydän/keuhkoalueelle antaa 5 tai 4 pistettä. Muu osuma vartaloon on haavakko (1 piste). 10 hirveä per jahti, ja ne nopeutuvat ja etääntyvät.',
+ diff:'Vaikeus',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',ctl:'Ohjaus',c_tilt:'Kallista',c_turn:'Käännä',start:'Aloita jahti',level:'Taso',plays:'Jahdit',best:'Paras jahti',
+ ball:'Ballistiikka',ballTxt:'.308 Win, 12 g (185 gr) pehmeäkärkiluoti, lähtönopeus n. 780 m/s, BC 0,31 (G1). Kohdistettu 100 m:iin, kiikari 4×, tähtäinlinja 4,5 cm piipun yläpuolella.',
+ rng:'Etäisyys',tof:'Lentoaika',vel:'Nopeus',drop:'Luodin rata',lead15:'Ennakko 15 km/h',lead30:'30 km/h',
+ moose:'Hirvi',dist:'Etäisyys',find:'Etsi hirvi – seuraa nuolta',tap:'Napauta ampuaksesi',click:'Klikkaa tai välilyönti ampuaksesi',fire:'Ammu',quit:'Lopeta',
+ ready:'Valmistaudu …',gone:'Hirvi pääsi karkuun',z5:'Sydän/keuhkot! 5',z4:'Keuhko-osuma 4',z1:'Haavakko 1',z0:'Ohi',
+ ahead:'liian edessä',behind:'liian vähän ennakkoa',high:'ylhäällä',low:'alhaalla',needLead:'Tarvittu ennakko',yourLead:'Sinun ennakkosi',
+ results:'Jahdin tulos',total:'Pisteet',avgErr:'Ennakon keskivirhe',clean:'Puhtaat laukaukset',wound:'Haavakot',again:'Jahtaa uudelleen',menu:'Valikko',
+ colN:'Hirvi',colD:'Etäis.',colV:'Nopeus',colNeed:'Tarve',colYou:'Sinä',colPts:'Pist.',kmh:'km/h',m:'m',cm:'cm',s:'s',
+ v1:'Mestarimetsästäjä! Luet hirveä täydellisesti.',v2:'Hyvä jahti – liha on pakastimessa.',v3:'Osut, mutta ennakkoa pitää harjoitella.',v4:'Hirvet selvisivät. Harjoittele ennakkoa ja yritä uudelleen.',
+ tipBehind:'Vinkki: Ammut yleensä hirven taakse. Pidä enemmän ennakkoa ja jatka heilautusta laukauksen aikana.',tipAhead:'Vinkki: Ammut yleensä hirven eteen. Vähennä ennakkoa hieman.',tipOk:'Vinkki: Hyvä ennakko! Jatka heilautusta myös laukauksen jälkeen.',
+ steady:'← Vakaa käsi',newBest:'Uusi ennätys!',shown:'Näytä osuma-alue'},
+en:{title:'Moose Hunt',sub:'A moose runs past at an unknown distance. Track it in the riflescope, hold the right lead and shoot. The bullet is a 12 g .308 Win – it needs time to get there.',
+ how:'How to hunt',h1:'Hold the phone comfortably. Tilt (or turn) to swing the rifle.',h2:'The distance to the moose is shown at the top. The arrow shows where the moose is.',h3:'Aim ahead of the moose so the bullet and the moose meet. Tap the screen to shoot – one shot per moose.',h4:'A heart/lung hit gives 5 or 4 points. Any other body hit is a wounding shot (1 point). 10 moose per hunt, and they get faster and farther away.',
+ diff:'Difficulty',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',ctl:'Control',c_tilt:'Tilt',c_turn:'Turn',start:'Start the hunt',level:'Level',plays:'Hunts',best:'Best hunt',
+ ball:'Ballistics',ballTxt:'.308 Win, 12 g (185 gr) soft-point bullet, muzzle velocity approx. 780 m/s, BC 0.31 (G1). Zeroed at 100 m, 4× riflescope, sight line 4.5 cm above the bore.',
+ rng:'Range',tof:'Flight time',vel:'Velocity',drop:'Trajectory',lead15:'Lead at 15 km/h',lead30:'at 30 km/h',
+ moose:'Moose',dist:'Distance',find:'Find the moose – follow the arrow',tap:'Tap to shoot',click:'Click or press Space to shoot',fire:'Shoot',quit:'Quit',
+ ready:'Get ready …',gone:'The moose got away',z5:'Heart/lungs! 5',z4:'Lung shot 4',z1:'Wounding shot 1',z0:'Miss',
+ ahead:'too far ahead',behind:'too little lead',high:'high',low:'low',needLead:'Lead needed',yourLead:'Your lead',
+ results:'Hunt result',total:'Score',avgErr:'Average lead error',clean:'Clean shots',wound:'Wounding shots',again:'Hunt again',menu:'Menu',
+ colN:'Moose',colD:'Dist.',colV:'Speed',colNeed:'Need',colYou:'You',colPts:'Pts',kmh:'km/h',m:'m',cm:'cm',s:'s',
+ v1:'Master hunter! You read the moose perfectly.',v2:'Good hunt – the meat is in the freezer.',v3:'You hit, but your lead needs practice.',v4:'The moose got away. Practise your lead and try again.',
+ tipBehind:'Tip: You usually shoot behind the moose. Hold more lead and keep swinging as you tap.',tipAhead:'Tip: You usually shoot in front of the moose. Hold a little less lead.',tipOk:'Tip: Good lead! Keep swinging after the shot too.',
+ steady:'← Steady Hand',newBest:'New record!',shown:'Show vital zone'},
+de:{title:'Elchjagd',sub:'Ein Elch läuft in unbekannter Entfernung vorbei. Folge ihm im Zielfernrohr, halte richtig vor und schieß. Das Geschoss ist eine .308 Win mit 12 g – es braucht Zeit bis zum Ziel.',
+ how:'So wird gejagt',h1:'Halte das Handy bequem. Neige (oder dreh) es, um mit dem Gewehr mitzuschwingen.',h2:'Die Entfernung zum Elch steht oben. Der Pfeil zeigt, wo der Elch ist.',h3:'Ziele vor den Elch, damit Geschoss und Elch sich treffen. Tippe zum Schießen – ein Schuss pro Elch.',h4:'Ein Herz-/Lungentreffer gibt 5 oder 4 Punkte. Jeder andere Körpertreffer ist ein Krankschuss (1 Punkt). 10 Elche pro Jagd, sie werden schneller und weiter entfernt.',
+ diff:'Schwierigkeit',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',ctl:'Steuerung',c_tilt:'Neigen',c_turn:'Drehen',start:'Jagd starten',level:'Stufe',plays:'Jagden',best:'Beste Jagd',
+ ball:'Ballistik',ballTxt:'.308 Win, 12 g (185 gr) Teilmantelgeschoss, Mündungsgeschwindigkeit ca. 780 m/s, BC 0,31 (G1). Eingeschossen auf 100 m, Zielfernrohr 4×, Visierlinie 4,5 cm über der Laufachse.',
+ rng:'Entfernung',tof:'Flugzeit',vel:'Geschw.',drop:'Flugbahn',lead15:'Vorhalt bei 15 km/h',lead30:'bei 30 km/h',
+ moose:'Elch',dist:'Entfernung',find:'Finde den Elch – folge dem Pfeil',tap:'Tippen zum Schießen',click:'Klicken oder Leertaste zum Schießen',fire:'Schießen',quit:'Beenden',
+ ready:'Mach dich bereit …',gone:'Der Elch ist entkommen',z5:'Herz/Lunge! 5',z4:'Lungenschuss 4',z1:'Krankschuss 1',z0:'Fehlschuss',
+ ahead:'zu weit vorn',behind:'zu wenig Vorhalt',high:'hoch',low:'tief',needLead:'Nötiger Vorhalt',yourLead:'Dein Vorhalt',
+ results:'Jagdergebnis',total:'Punkte',avgErr:'Mittlerer Vorhaltfehler',clean:'Saubere Schüsse',wound:'Krankschüsse',again:'Nochmal jagen',menu:'Menü',
+ colN:'Elch',colD:'Entf.',colV:'Tempo',colNeed:'Nötig',colYou:'Du',colPts:'Pkt.',kmh:'km/h',m:'m',cm:'cm',s:'s',
+ v1:'Meisterjäger! Du liest den Elch perfekt.',v2:'Gute Jagd – das Fleisch ist in der Truhe.',v3:'Du triffst, aber der Vorhalt braucht Übung.',v4:'Die Elche sind entkommen. Übe den Vorhalt und versuch es nochmal.',
+ tipBehind:'Tipp: Du schießt meist hinter den Elch. Halte mehr vor und schwing beim Tippen weiter mit.',tipAhead:'Tipp: Du schießt meist vor den Elch. Halte etwas weniger vor.',tipOk:'Tipp: Guter Vorhalt! Schwing auch nach dem Schuss weiter mit.',
+ steady:'← Ruhige Hand',newBest:'Neuer Rekord!',shown:'Trefferzone zeigen'}
+};
+const LANGS=[['sv','Svenska'],['fi','Suomi'],['en','English'],['de','Österreich']];
+const FLAG={
+sv:'<svg viewBox="0 0 16 10"><rect width="16" height="10" fill="#006aa7"/><rect x="5" width="2" height="10" fill="#fecc02"/><rect y="4" width="16" height="2" fill="#fecc02"/></svg>',
+fi:'<svg viewBox="0 0 18 11"><rect width="18" height="11" fill="#fff"/><rect x="5" width="3" height="11" fill="#002f6c"/><rect y="4" width="18" height="3" fill="#002f6c"/></svg>',
+en:'<svg viewBox="0 0 60 30"><clipPath id="uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#uk)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
+de:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#c8102e"/><rect y="2" width="9" height="2" fill="#fff"/></svg>'
+};
+const KEY='algjakt.v1';
+let S={lang:'sv',diff:'normal',ctl:'tilt',plays:{},best:{},hist:[]};
+try{const sh=JSON.parse(localStorage.getItem('stadighand.v1')||'{}');if(sh.lang)S.lang=sh.lang;if(sh.ctl)S.ctl=sh.ctl}catch(e){}
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const t=k=>(L[S.lang]||L.sv)[k]??L.en[k]??k;
+const $=id=>document.getElementById(id);
+const app=$('app');
+const fmt=(n,d=1)=>Number(n).toFixed(d).replace('.',S.lang==='en'?'.':',');
+const level=()=>Math.min(10,S.plays[S.diff]||0);
+const D2R=Math.PI/180,R2D=180/Math.PI;
+
+/* ---------- ballistics: point-mass G1 model ---------- */
+const BALL={v0:780,bc:0.31,sight:0.045,zero:100,g:9.81,rho:1.25};
+const G1=[[0,.2629],[.5,.2032],[.7,.2165],[.8,.2546],[.9,.3010],[1,.4805],[1.1,.5934],[1.2,.6318],[1.3,.6440],[1.4,.6465],[1.5,.6440],[1.6,.6388],[1.8,.6255],[2,.6109],[2.2,.5966],[2.4,.5830],[2.6,.5702],[2.8,.5580],[3,.5466]];
+function cdG1(M){for(let i=1;i<G1.length;i++)if(M<=G1[i][0]){const[a,ca]=G1[i-1],[b,cb]=G1[i];return ca+(cb-ca)*(M-a)/(b-a)}return G1[G1.length-1][1]}
+function fly(angle,maxR){
+  // returns table indexed by whole metres: [time, height relative to sight line, velocity]
+  const bcSI=BALL.bc*703.07,K=Math.PI/8*BALL.rho/bcSI,c=340;
+  let x=0,y=-BALL.sight,vx=BALL.v0*Math.cos(angle),vy=BALL.v0*Math.sin(angle),tt=0,dt=.0002;const out=[[0,-BALL.sight,BALL.v0]];
+  while(x<maxR+1){const v=Math.hypot(vx,vy),a=K*cdG1(v/c)*v;
+    const nx=x+vx*dt,ny=y+vy*dt;vx-=a*vx*dt;vy-=(a*vy+BALL.g)*dt;
+    for(let m=Math.floor(x)+1;m<=nx;m++){const f=(m-x)/(nx-x);out[m]=[tt+dt*f,y+(ny-y)*f,Math.hypot(vx,vy)]}
+    x=nx;y=ny;tt+=dt}
+  return out}
+let lo=0,hi=.01;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(fly(m,BALL.zero)[BALL.zero][1]>0)hi=m;else lo=m}
+const TRAJ=fly((lo+hi)/2,320);
+function traj(r){r=Math.max(0,Math.min(319,r));const i=Math.floor(r),f=r-i,a=TRAJ[i],b=TRAJ[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+
+/* ---------- sensors (same as Stadig hand) ---------- */
+const view={yaw:0,pitch:0};
+let gyroSeen=false,useMouse=false,lastHead=null;
+addEventListener('deviceorientation',e=>{
+  if(e.beta==null||e.gamma==null)return;
+  const al=(e.alpha||0)*D2R,be=e.beta*D2R,ga=e.gamma*D2R;
+  const ca=Math.cos(al),sa=Math.sin(al),cb=Math.cos(be),sb=Math.sin(be),cg=Math.cos(ga),sg=Math.sin(ga);
+  const bx=-(ca*sg+sa*sb*cg),by=-(sa*sg-ca*sb*cg),bz=-(cb*cg);
+  const head=Math.atan2(bx,by)*R2D,pitch=Math.asin(Math.max(-1,Math.min(1,bz)))*R2D;
+  if(lastHead!=null){let d=head-lastHead;if(d>180)d-=360;if(d<-180)d+=360;if(S.ctl==='turn')view.yaw+=d}
+  lastHead=head;
+  if(!gyroSeen&&(e.alpha||e.beta||e.gamma))gyroSeen=true;
+  if(S.ctl==='turn'){view.pitch=pitch;return}
+  const an=(((screen.orientation&&screen.orientation.angle)||window.orientation||0)%360+360)%360;
+  let x=e.gamma,y=-e.beta;
+  if(an===90){x=e.beta;y=e.gamma}else if(an===270){x=-e.beta;y=-e.gamma}else if(an===180){x=-e.gamma;y=e.beta}
+  view.yaw=x;view.pitch=y;
+});
+async function askSensors(){
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();return r==='granted'}}catch(e){return false}
+  return true}
+let wake=null;async function lockAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+let AC=null;
+function bang(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.5,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  f.type='lowpass';f.frequency.value=1800;g.gain.value=.9;s.buffer=b;s.connect(f).connect(g).connect(AC.destination);s.start()}catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}
+
+/* ---------- menu ---------- */
+function ballTable(){
+  return `<div class="scroll"><table><thead><tr><th>${t('rng')}</th><th>${t('tof')}</th><th>${t('vel')}</th><th>${t('drop')}</th><th>${t('lead15')}</th><th>${t('lead30')}</th></tr></thead><tbody>
+  ${[50,100,150,200].map(r=>{const[tt,h,v]=traj(r);return`<tr><td>${r} m</td><td>${fmt(tt,3)} s</td><td>${Math.round(v)} m/s</td><td>${h>=0?'+':''}${fmt(h*100,1)} cm</td><td>${fmt(15/3.6*tt*100,0)} cm</td><td>${fmt(30/3.6*tt*100,0)} cm</td></tr>`}).join('')}
+  </tbody></table></div>`}
+function menu(){
+  document.documentElement.lang=S.lang;document.title=t('title');
+  const b=S.best[S.diff];
+  app.innerHTML=`<header class="hero"><div class="wrap">
+  <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
+  <h1>🫎 ${t('title')}</h1><p>${t('sub')}</p>
+  <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div>
+  <div class="diff" role="group" aria-label="${t('ctl')}"><span>${t('ctl')}</span>${['tilt','turn'].map(d=>`<button data-c="${d}" aria-pressed="${S.ctl===d}">${t('c_'+d)}</button>`).join('')}</div>
+  <p class="credit">Prompted by Johan · made by Claude · ${VERSION}</p><a class="back" href="../sikta/">${t('steady')}</a></div></header>
+  <main class="wrap">
+  <button class="go" id="go">${t('start')} ▶</button>
+  <div class="card" style="margin-top:16px"><div class="stats">
+   <div class="stat"><b>${level()+1}</b><span>${t('level')}</span></div>
+   <div class="stat"><b>${S.plays[S.diff]||0}</b><span>${t('plays')}</span></div>
+   <div class="stat"><b>${b!=null?b:'–'}<small style="font-size:16px;opacity:.7"> / 50</small></b><span>${t('best')}</span></div></div></div>
+  <div class="card"><h2>${t('how')}</h2><ol class="how"><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ol></div>
+  <div class="card"><h2>${t('ball')}</h2><p style="margin:0 0 10px">${t('ballTxt')}</p>${ballTable()}</div>
+  </main>`;
+  app.querySelectorAll('.flag').forEach(x=>x.onclick=()=>{S.lang=x.dataset.l;save();menu()});
+  app.querySelectorAll('.diff button[data-d]').forEach(x=>x.onclick=()=>{S.diff=x.dataset.d;save();menu()});
+  app.querySelectorAll('.diff button[data-c]').forEach(x=>x.onclick=()=>{S.ctl=x.dataset.c;save();menu()});
+  $('go').onclick=start;
+}
+
+/* ---------- game ---------- */
+// difficulty: distance range (m), speed range (km/h), show vital ring
+const DIFF={easy:{d:[50,90],v:[8,18],ring:true},normal:{d:[60,130],v:[12,28],ring:false},hard:{d:[70,170],v:[15,40],ring:false}};
+const ZOOM=4,EYE=1.4; // scope magnification, eye height above ground (m)
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,PPD=20,SR=100;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+  SR=Math.min(W,H)*.47; PPD=Math.min(W,H)/18*ZOOM}
+addEventListener('resize',resize);
+let G=null,raf=0;const mouse={x:0,y:0,has:false};
+async function start(){
+  await askSensors();lockAwake();resize();
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  G={n:0,res:[],lvl:level(),phase:'wait',ref:{yaw:0,pitch:0},mx:{yaw:0,pitch:0,vy:0,vp:0},flash:null,trees:makeTrees()};
+  $('play').classList.add('on');$('quitBtn').textContent=t('quit');$('fireBtn').textContent=t('fire');
+  setTimeout(()=>{useMouse=!gyroSeen;$('fireBtn').style.display=useMouse&&matchMedia('(pointer:coarse)').matches?'block':'none';nextMoose()},gyroSeen?50:700);
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function makeTrees(){const a=[];for(let i=0;i<70;i++)a.push({yaw:-40+Math.random()*80,dist:180+Math.random()*120,h:12+Math.random()*10});return a.sort((p,q)=>q.dist-p.dist)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function nextMoose(){
+  if(G.n>=10)return finish();
+  const D=DIFF[S.diff],k=Math.min(1,(G.n+G.lvl*.8)/14); // rises within a hunt and with every hunt
+  const d=Math.round(rnd(D.d[0],D.d[0]+(D.d[1]-D.d[0])*(.45+.55*k)));
+  const kmh=rnd(D.v[0],D.v[0]+(D.v[1]-D.v[0])*(.4+.6*k));
+  const dir=Math.random()<.5?1:-1,X=d*Math.tan(14*D2R);
+  G.moose={d,v:kmh/3.6,kmh,dir,x0:-dir*X,X,t0:0,shot:false};
+  G.phase='ready';G.readyAt=performance.now();
+  $('hShot').textContent=`${t('moose')} ${G.n+1}/10`;$('hScore').textContent=G.res.reduce((s,r)=>s+r.pts,0);
+  $('hDist').textContent='';$('hMsg').textContent=t('ready');
+}
+function aimRaw(){return useMouse?{yaw:G.mx.yaw,pitch:G.mx.pitch}:{yaw:view.yaw,pitch:view.pitch}}
+function aim(){const a=aimRaw();return{yaw:a.yaw-G.ref.yaw,pitch:a.pitch-G.ref.pitch}}
+const mooseX=(m,now)=>m.x0+m.dir*m.v*Math.max(0,(now-m.t0)/1000);
+function mouseStep(dt){
+  const m=G.mx,gx=(mouse.x-W/2)/W*30,gy=-(mouse.y-H/2)/H*16;
+  const kk=1-Math.exp(-dt*7);m.vy+=(gx-m.yaw)*kk*.8;m.vp+=(gy-m.pitch)*kk*.8;m.vy*=.8;m.vp*=.8;
+  const s=performance.now()/1000,tr=.012+.004*G.lvl;
+  m.yaw+=m.vy+(Math.sin(s*7.3)+Math.sin(s*3.1)*.6)*tr;m.pitch+=m.vp+(Math.cos(s*6.1)+Math.sin(s*2.3)*.6)*tr;
+}
+let lastT=0;
+function loop(now){
+  raf=requestAnimationFrame(loop);
+  const dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;if(!G)return;
+  if(useMouse&&mouse.has)mouseStep(dt);
+  const m=G.moose;
+  if(G.phase==='ready'&&now-G.readyAt>1100){
+    // whatever way the phone points now becomes the centre of the moose's path
+    if(G.n===0)G.ref=aimRaw(); // where the phone points at the start of the hunt is straight ahead
+    m.t0=now;G.phase='run';$('hMsg').textContent=t('find');
+    $('hDist').textContent=`${t('dist')}: ${m.d} ${t('m')}`;
+  }
+  if(G.phase==='run'){
+    const x=mooseX(m,now);
+    const a=aim(),my=Math.atan2(x,m.d)*R2D;
+    $('hMsg').textContent=Math.abs(a.yaw-my)<6?(useMouse&&!matchMedia('(pointer:coarse)').matches?t('click'):t('tap')):t('find');
+    if(Math.abs(x)>m.X+4){G.res.push({d:m.d,kmh:m.kmh,pts:0,gone:true});G.n++;G.phase='show';G.flash=null;$('hMsg').textContent=t('gone');setTimeout(()=>G&&nextMoose(),1300)}
+  }
+  draw(now);
+}
+function trigger(){
+  if(!G||G.phase!=='run')return;
+  const now=performance.now(),m=G.moose,a=aim();
+  bang();
+  // where the bullet goes: the line of aim at the moose's distance, plus the bullet's trajectory
+  const xb=m.d*Math.tan(a.yaw*D2R),r=Math.hypot(xb,m.d);
+  const [tof,dh]=traj(r);
+  const hb=r*Math.tan(a.pitch*D2R)+dh+EYE; // height above ground where the bullet crosses the path
+  const tImp=now+tof*1000,xm=mooseX(m,tImp);
+  const u=(xb-xm)*m.dir; // along the moose's body, + = towards its head
+  const vital={u:.55,h:1.25};
+  const du=u-vital.u,dh2=hb-vital.h,dv=Math.hypot(du,dh2);
+  let pts=0,zone='z0';
+  if(dv<=.18){pts=5;zone='z5'}else if(dv<=.32){pts=4;zone='z4'}else if(inBody(u,hb)){pts=1;zone='z1'}
+  const need=m.v*tof,held=((xb-mooseX(m,now))*m.dir)-vital.u;
+  const res={d:m.d,kmh:m.kmh,pts,zone,need,held,err:held-need,dh:dh2,tof,u,hb};
+  G.res.push(res);G.n++;G.phase='show';
+  G.flash={res,until:now+3200,m:{...m},tImp,a};
+  const err=res.err;
+  $('hMsg').textContent=`${t(zone)}\n${t('needLead')} ${fmt(need,2)} ${t('m')} · ${t('yourLead')} ${fmt(held,2)} ${t('m')}`+
+    (pts<5?`\n${Math.abs(err)>.1?fmt(Math.abs(err)*100,0)+' '+t('cm')+' '+(err>0?t('ahead'):t('behind')):''}${Math.abs(dh2)>.2?' · '+fmt(Math.abs(dh2)*100,0)+' '+t('cm')+' '+(dh2>0?t('high'):t('low')):''}`:'');
+  $('hScore').textContent=G.res.reduce((s,r)=>s+r.pts,0);
+  setTimeout(()=>{if(G&&G.phase==='show')nextMoose()},3200);
+}
+// moose body model, metres: u along body (+ = head end), h above ground
+function inBody(u,h){
+  if(((u-.05)/1.25)**2+((h-1.45)/.48)**2<=1)return true;           // torso
+  if(u>.9&&u<1.65&&h>1.35&&h<2.0&&Math.abs((h-1.4)-(u-.9)*.6)<.3)return true; // neck
+  if(((u-1.85)/.32)**2+((h-1.75)/.2)**2<=1)return true;            // head
+  return false}
+
+/* ---------- drawing ---------- */
+function W2S(yaw,pitch,a){return[W/2+(yaw-a.yaw)*PPD,H/2-(pitch-a.pitch)*PPD]}
+function pt(m,x,u,h,a){ // moose-local point -> screen
+  const wx=x+u*m.dir,yaw=Math.atan2(wx,m.d)*R2D,pitch=Math.atan2(h-EYE,Math.hypot(wx,m.d))*R2D;return W2S(yaw,pitch,a)}
+function drawMoose(m,x,a,ph,showVital){
+  const P=(u,h)=>pt(m,x,u,h,a);
+  const leg=(u0,phase)=>{const sw=Math.sin(ph+phase)*.32,lift=Math.max(0,Math.cos(ph+phase))*.18;
+    const [kx,ky]=P(u0+sw*.5,.55+lift*.6),[hx,hy]=P(u0,1.1),[fx,fy]=P(u0+sw,lift*.4);
+    ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(fx,fy);ctx.stroke()};
+  const sc=PPD*R2D/m.d; // pixels per metre
+  ctx.strokeStyle='#1d1b22';ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.lineWidth=Math.max(2,.17*sc);
+  leg(-.85,Math.PI);leg(.75,0); // far legs
+  ctx.fillStyle='#2b2830';
+  // torso
+  ctx.beginPath();for(let i=0;i<=40;i++){const q=i/40*Math.PI*2;const [px,py]=P(.05+Math.cos(q)*1.25,1.45+Math.sin(q)*(q>Math.PI*.1&&q<Math.PI*.6?.56:.46));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.fill();
+  // neck + head
+  ctx.beginPath();[[.85,1.2],[.95,1.85],[1.55,2.0],[1.95,1.9],[2.15,1.62],[2.05,1.52],[1.7,1.6],[1.3,1.45],[1.1,1.15]].forEach(([u,h],i)=>{const[px,py]=P(u,h);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath();ctx.fill();
+  // ears + bell
+  ctx.beginPath();[[1.6,1.98],[1.5,2.22],[1.7,2.02]].forEach(([u,h],i)=>{const[px,py]=P(u,h);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.fill();
+  ctx.lineWidth=Math.max(1.5,.07*sc);ctx.beginPath();{const[a1,b1]=P(1.75,1.55),[a2,b2]=P(1.72,1.3);ctx.moveTo(a1,b1);ctx.lineTo(a2,b2)}ctx.stroke();
+  ctx.strokeStyle='#2b2830';ctx.lineWidth=Math.max(2,.17*sc);
+  leg(-.75,0);leg(.85,Math.PI); // near legs
+  if(showVital){
+    const [vx,vy]=P(.55,1.25);
+    ctx.strokeStyle='rgba(255,200,61,.9)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(vx,vy,.32*sc,0,7);ctx.stroke();ctx.beginPath();ctx.arc(vx,vy,.18*sc,0,7);ctx.stroke();
+  }
+}
+function drawScene(a){
+  // sky
+  const [,hy]=W2S(0,0,a);
+  const g=ctx.createLinearGradient(0,hy-PPD*20,0,hy);g.addColorStop(0,'#9fb3c8');g.addColorStop(1,'#dfe6ee');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // far forest
+  ctx.fillStyle='#8f9bab';
+  for(const tr of G.trees){const [x,yb]=W2S(tr.yaw,Math.atan2(-EYE,tr.dist)*R2D,a),hpx=tr.h/tr.dist*R2D*PPD,wpx=hpx*.32;
+    if(x<-wpx||x>W+wpx)continue;ctx.beginPath();ctx.moveTo(x,yb-hpx);ctx.lineTo(x+wpx,yb);ctx.lineTo(x-wpx,yb);ctx.fill()}
+  // snowy field from the tree line down
+  const [,gy]=W2S(0,Math.atan2(-EYE,180)*R2D,a);
+  const sg=ctx.createLinearGradient(0,gy,0,gy+PPD*8);sg.addColorStop(0,'#e9eef3');sg.addColorStop(1,'#f7f9fb');
+  ctx.fillStyle=sg;ctx.fillRect(0,gy,W,H-gy+10);
+  // snow tufts give a sense of motion when swinging
+  ctx.fillStyle='rgba(120,135,155,.25)';
+  for(let i=-60;i<=60;i++){const yaw=i*1.1;const dist=35+((i*37)%7+7)%7*20;const[x,y]=W2S(yaw,Math.atan2(-EYE,dist)*R2D,a);if(x<-20||x>W+20)continue;ctx.beginPath();ctx.ellipse(x,y,PPD*.3,PPD*.05,0,0,7);ctx.fill()}
+}
+function draw(now){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const F=G.flash&&now<G.flash.until?G.flash:null;
+  const a=F?F.a:aim();
+  ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,SR,0,7);ctx.clip();
+  drawScene(a);
+  const m=F?F.m:G.moose;
+  if(m&&(G.phase==='run'||F)){
+    const tm=F?F.tImp:now,x=mooseX(m,tm);
+    drawMoose(m,x,a,x/1.2*Math.PI,DIFF[S.diff].ring||!!F);
+    if(F){ // bullet hole where it hit the path, at the moment of impact
+      const r=F.res,P=pt(m,x,r.u,r.hb,a);
+      ctx.fillStyle='#ffc83d';ctx.strokeStyle='#14162b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P[0],P[1],Math.max(5,PPD*.06),0,7);ctx.fill();ctx.stroke();
+    }
+  }
+  // scope edge shading
+  const vg=ctx.createRadialGradient(W/2,H/2,SR*.75,W/2,H/2,SR);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  // reticle: thin cross with thick posts (Nordic style) and a lit orange centre dot
+  const cx=W/2,cy=H/2,gap=SR*.28;
+  ctx.strokeStyle='#000';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(cx-gap,cy);ctx.lineTo(cx+gap,cy);ctx.moveTo(cx,cy-gap*.9);ctx.lineTo(cx,cy+gap);ctx.stroke();
+  ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(cx-SR,cy);ctx.lineTo(cx-gap,cy);ctx.moveTo(cx+gap,cy);ctx.lineTo(cx+SR,cy);ctx.moveTo(cx,cy+gap);ctx.lineTo(cx,cy+SR);ctx.stroke();
+  ctx.fillStyle='#ff9a1f';ctx.beginPath();ctx.arc(cx,cy,2.4,0,7);ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle='#222';ctx.lineWidth=6;ctx.beginPath();ctx.arc(W/2,H/2,SR,0,7);ctx.stroke();
+  // arrow toward the moose when it is outside the scope
+  if(m&&G.phase==='run'){
+    const x=mooseX(m,now),[sx,sy]=pt(m,x,0,1.4,a);
+    if(Math.hypot(sx-cx,sy-cy)>SR*.9){const ang=Math.atan2(sy-cy,sx-cx),rr=SR+18;
+      ctx.save();ctx.translate(cx+Math.cos(ang)*rr*.82,cy+Math.sin(ang)*rr*.82);ctx.rotate(ang);ctx.fillStyle='#ffc83d';
+      ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-10,-14);ctx.lineTo(-4,0);ctx.lineTo(-10,14);ctx.closePath();ctx.fill();ctx.restore()}
+  }
+}
+
+/* ---------- input ---------- */
+const play=$('play');
+play.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+  if(useMouse){mouse.x=e.clientX;mouse.y=e.clientY;mouse.has=true;if(e.pointerType==='mouse')trigger();return}trigger()});
+play.addEventListener('pointermove',e=>{if(useMouse){mouse.x=e.clientX;mouse.y=e.clientY;mouse.has=true}});
+$('fireBtn').addEventListener('pointerdown',e=>{e.stopPropagation();trigger()});
+addEventListener('keydown',e=>{if(G&&(e.code==='Space'||e.key===' ')){e.preventDefault();trigger()}else if(G&&e.key==='Escape')quit()});
+$('quitBtn').onclick=quit;
+function quit(){stop();menu()}
+function stop(){cancelAnimationFrame(raf);G=null;$('play').classList.remove('on');try{wake&&wake.release()}catch(e){};wake=null}
+
+/* ---------- results ---------- */
+function finish(){
+  const res=G.res;stop();
+  const total=res.reduce((s,r)=>s+r.pts,0),shot=res.filter(r=>!r.gone);
+  const avgErr=shot.length?shot.reduce((s,r)=>s+r.err,0)/shot.length:0;
+  const clean=res.filter(r=>r.pts>=4).length,wound=res.filter(r=>r.pts===1).length;
+  const isBest=S.best[S.diff]==null||total>S.best[S.diff];if(isBest)S.best[S.diff]=total;
+  S.plays[S.diff]=(S.plays[S.diff]||0)+1;S.hist.push({d:S.diff,at:Date.now(),total,err:+avgErr.toFixed(3)});S.hist=S.hist.slice(-50);save();
+  const v=total>=42?'v1':total>=30?'v2':total>=15?'v3':'v4';
+  const tip=avgErr<-.12?'tipBehind':avgErr>.12?'tipAhead':'tipOk';
+  app.innerHTML=`<header class="hero"><div class="wrap"><h1>${t('results')}</h1>
+   <p class="big" style="font-size:44px;margin-top:8px">${total} <span style="font-size:20px;opacity:.8">/ 50</span></p>
+   ${isBest?`<p style="font-weight:800">⭐ ${t('newBest')}</p>`:''}<p class="verdict">${t(v)}</p>
+   <p class="credit">Prompted by Johan · made by Claude · ${VERSION}</p></div></header>
+  <main class="wrap">
+   <div class="card"><div class="stats">
+    <div class="stat"><b>${clean}</b><span>${t('clean')}</span></div>
+    <div class="stat"><b>${wound}</b><span>${t('wound')}</span></div>
+    <div class="stat"><b>${avgErr>=0?'+':''}${fmt(avgErr*100,0)} ${t('cm')}</b><span>${t('avgErr')}</span></div></div>
+    <p class="note">${t(tip)}</p></div>
+   <div class="card"><h2>${t('needLead')} / ${t('yourLead')}</h2><canvas class="bars" id="bars"></canvas>
+    <div class="legend"><span><i style="background:#56b4e9"></i>${t('needLead')}</span><span><i style="background:#e69f00"></i>${t('yourLead')}</span></div></div>
+   <div class="card scroll"><table><thead><tr><th>${t('colN')}</th><th>${t('colD')}</th><th>${t('colV')}</th><th>${t('colNeed')}</th><th>${t('colYou')}</th><th>${t('colPts')}</th></tr></thead><tbody>
+    ${res.map((r,i)=>`<tr><td>${i+1}</td><td>${r.d} ${t('m')}</td><td>${fmt(r.kmh,0)} ${t('kmh')}</td><td>${r.gone?'–':fmt(r.need,2)+' '+t('m')}</td><td>${r.gone?'–':fmt(r.held,2)+' '+t('m')}</td><td>${r.gone?'–':r.pts}</td></tr>`).join('')}
+   </tbody></table></div>
+   <button class="go" id="again">${t('again')} ▶</button>
+   <button class="go" id="menuB" style="background:var(--card);color:var(--ink);margin-top:10px;font-size:20px">${t('menu')}</button>
+  </main>`;
+  $('again').onclick=start;$('menuB').onclick=menu;
+  const b=$('bars'),dpr=Math.min(2,devicePixelRatio||1),bw=b.clientWidth||600,bh=170;b.width=bw*dpr;b.height=bh*dpr;const y=b.getContext('2d');y.scale(dpr,dpr);
+  const mx=Math.max(.5,...shot.map(r=>Math.max(Math.abs(r.need),Math.abs(r.held))));const z=(bh-20)/2,col=bw/10;
+  y.strokeStyle='#2b3166';y.beginPath();y.moveTo(0,z);y.lineTo(bw,z);y.stroke();
+  res.forEach((r,i)=>{if(!r.gone){const h1=r.need/mx*(z-6),h2=r.held/mx*(z-6);
+    y.fillStyle='#56b4e9';y.fillRect(i*col+col*.14,Math.min(z,z-h1),col*.34,Math.abs(h1));
+    y.fillStyle='#e69f00';y.fillRect(i*col+col*.52,Math.min(z,z-h2),col*.34,Math.abs(h2))}
+    y.fillStyle='#aab0d6';y.font='bold 12px Nunito,sans-serif';y.textAlign='center';y.fillText(i+1,i*col+col/2,bh-3)});
+}
+menu();
+</script>
+</body>
+</html>
