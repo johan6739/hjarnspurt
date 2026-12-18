@@ -26,7 +26,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 /* Landing */
 .hero{background:var(--blue);color:#fff;padding:20px 0 28px;position:relative;overflow:hidden}
-.hero svg.deco{position:absolute;right:-30px;top:64px;width:min(56vw,420px);opacity:.95;pointer-events:none}
+.hero svg.deco{position:absolute;right:-30px;top:120px;width:min(56vw,420px);opacity:.95;pointer-events:none}
+.games{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;position:relative;z-index:1}.games a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:800;font-size:14px;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:999px;min-height:40px}.games a[aria-current=page]{background:var(--sun);color:#14162b}
 .flags{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
 .flag{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:7px 12px 7px 8px;border-radius:999px;min-height:44px;font-weight:800;font-size:14px}
 .flag svg{width:30px;height:20px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
@@ -171,7 +172,10 @@ kbd{font:700 14px Nunito,sans-serif;background:rgba(255,255,255,.25);border-radi
 {
 const $=(s,r=document)=>r.querySelector(s);
 const app=$('#app');
-const VERSION='1.9';
+const VERSION='1.10';
+const BASE=/github\.io$/.test(location.hostname)?'./':'https://johan6739.github.io/hjarnspurt/';
+const APPS={sv:['Hjärnspurt','Stadig hand','Älgjakt'],fi:['Aivospurtti','Vakaa käsi','Hirvijahti'],en:['Brain Sprint','Steady Hand','Moose Hunt'],de:['Hirnsprint','Ruhige Hand','Elchjagd']};
+const gamesBar=()=>{const n=APPS[S.lang]||APPS.sv;return `<nav class="games" aria-label="Games">${[['🧠',n[0],BASE,1],['🎯',n[1],BASE+'sikta/',0],['🫎',n[2],BASE+'alg/',0]].map(([i,nm,h,cur])=>`<a href="${h}"${cur?' aria-current="page"':''}><span aria-hidden="true">${i}</span>${nm}</a>`).join('')}</nav>`};
 const PEN=50,SETS=10,KEY='hjarnspurt.v1';
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -746,6 +750,7 @@ render.menu=()=>{
   const tile=(g,cls='')=>{const r=S.res[rk(g)];return `<button class="tile ${cls}" data-g="${g}"><span class="ic" style="background:${g==='mix'?'#14162b':COL[g]}">${ICON[g]}</span><span><h3>${gname(g)}</h3><p>${gdesc(g)}</p><span class="best">${r?t('best')+': '+r.best:t('none')}</span></span></button>`};
   app.innerHTML=`<header class="hero"><div class="wrap">
   <svg class="deco" viewBox="0 0 400 300" aria-hidden="true"><circle cx="300" cy="120" r="90" fill="none" stroke="#ffc83d" stroke-width="14"/><circle cx="300" cy="120" r="50" fill="none" stroke="#ff4f5e" stroke-width="14"/><circle cx="300" cy="120" r="16" fill="#ffc83d"/><g fill="#fff" opacity=".22"><rect x="120" y="190" width="40" height="40" rx="9"/><rect x="168" y="190" width="40" height="40" rx="9"/><rect x="120" y="238" width="40" height="40" rx="9"/></g><rect x="168" y="238" width="40" height="40" rx="9" fill="#ffc83d"/><text x="150" y="110" font-family="Fredoka,sans-serif" font-size="64" font-weight="700" fill="#fff" opacity=".22">7+5</text></svg>
+  ${gamesBar()}
   <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
   <h1>${t('title')}</h1><p>${t('tag')}</p><span class="rules">${t('rules')}</span>
   <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div><p class="credit">Prompted by Johan · made by Claude · v${VERSION}</p></div></header>
