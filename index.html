@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hjärnspurt</title>
+<meta name="claude:search" content="A brain-training game collection with six minigames: quick maths, reaction time, number memory, pattern memory, a tilt-or-drag aiming game and five-option trivia. Each game has ten rounds scored on speed with minus points for wrong answers, plus a mixed ten-round mode. Playable in Swedish, Finnish or English with flag buttons, and it keeps each player's scores and history.">
+<meta name="theme-color" content="#2747e0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1230);--ink:light-dark(#14162b,#f2f3ff);--soft:light-dark(#5b5f7a,#aab0d6);
+--card:light-dark(#f1f3fb,#1a1f4a);--line:light-dark(#dde1f0,#2b3166);
+--blue:#2747e0;--sun:#ffc83d;--coral:#d55e00;--good:#0072b2;
+--g-math:#2747e0;--g-react:#ff4f5e;--g-num:#7a3cf0;--g-pat:#1098ad;--g-aim:#ff7a1a;--g-triv:#e0a400;--g-mix:#14162b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{min-height:100%;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 16px}
+
+/* Landing */
+.hero{background:var(--blue);color:#fff;padding:20px 0 28px;position:relative;overflow:hidden}
+.hero svg.deco{position:absolute;right:-30px;top:64px;width:min(56vw,420px);opacity:.95;pointer-events:none}
+.flags{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.flag{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:7px 12px 7px 8px;border-radius:999px;min-height:44px;font-weight:800;font-size:14px}
+.flag svg{width:30px;height:20px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.flag[aria-pressed=true]{background:#fff;color:var(--blue)}
+.hero h1{font-size:clamp(40px,8vw,64px);margin-top:28px;position:relative;z-index:1}
+.hero p{margin:10px 0 0;max-width:30em;font-size:17px;position:relative;z-index:1;opacity:.95}
+.hero p.credit{font-size:13px;opacity:.8;margin-top:12px}
+.diff{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;position:relative;z-index:1}
+.diff span{font-weight:800;font-size:14px;margin-right:4px}
+.diff button{min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:15px}
+.diff button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.rules{display:inline-block;margin-top:14px;background:var(--sun);color:#14162b;font-weight:800;border-radius:10px;padding:6px 12px;font-size:14px;position:relative;z-index:1}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:22px 0}
+.tile{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--card);border-radius:18px;padding:14px;min-height:96px;transition:transform .12s}
+.tile:hover{transform:translateY(-2px)}
+.tile .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.tile .ic svg{width:40px;height:40px}
+.tile h3{font-size:21px}
+.tile p{margin:3px 0 0;color:var(--soft);font-size:14px;line-height:1.35}
+.tile .best{font-size:13px;font-weight:800;margin-top:4px}
+.tile.mix{background:var(--sun);color:#14162b}.tile.mix p{color:#3d3a20}
+.tile.res{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.foot{color:var(--soft);font-size:13px;padding:6px 0 26px}
+
+/* Play */
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;background:var(--gc,var(--blue))}
+.bar .x{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);font-size:22px;flex:none}
+.bar .nm{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .ct{font-weight:800;font-size:14px;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.bar .sc{font-family:Fredoka,sans-serif;font-size:22px;font-weight:700;min-width:3.2em;text-align:right}
+.dots{display:flex;gap:4px;padding:8px 12px 0;justify-content:center}
+.dots i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.d{background:var(--gc,var(--blue))}.dots i.n{background:var(--coral)}.dots i.c{background:var(--sun)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:16px;position:relative;width:100%;max-width:760px;margin:0 auto;min-height:420px}
+.btn{background:var(--gc,var(--blue));color:#fff;font-weight:800;font-size:18px;border-radius:14px;padding:12px 26px;min-height:52px}
+.btn.alt{background:var(--card);color:var(--ink)}
+.intro{text-align:center;max-width:30em}
+.intro .ic{width:96px;height:96px;border-radius:26px;display:grid;place-items:center;margin:0 auto 14px;color:#fff;background:var(--gc)}
+.intro .ic svg{width:60px;height:60px}
+.intro h2{font-size:clamp(30px,6vw,42px)}
+.intro p{color:var(--soft);font-size:17px}
+.tbar{width:100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--gc);transform-origin:left}
+.q{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(44px,11vw,76px);text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.opt{background:var(--card);border-radius:16px;min-height:72px;font-family:Fredoka,sans-serif;font-size:30px;font-weight:600;padding:8px}
+.opt.ok{background:var(--good);color:#fff}.opt.bad{background:var(--coral);color:#fff}
+.opt.ok::after{content:' ✓'}.opt.bad::after{content:' ✗'}
+.opts.five .opt.ok::after,.opts.five .opt.bad::after{margin-left:auto}
+.opts.five{grid-template-columns:minmax(0,1fr)}
+.opts.five .opt{font-family:Nunito,sans-serif;font-size:18px;font-weight:800;min-height:54px;text-align:left;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.opts.five .opt b{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--gc);color:#fff;font-size:14px}
+.tq{font-size:clamp(20px,4.6vw,26px);font-weight:800;text-align:center;line-height:1.3}
+.msg{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;text-align:center;min-height:1.3em}
+.arena{position:relative;width:100%;flex:1;min-height:340px;border-radius:20px;background:var(--card);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.arena .msg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding:20px}
+.mk{position:absolute;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;animation:pop .12s ease-out}
+.mk.go{background:var(--good);box-shadow:0 0 0 8px color-mix(in srgb,var(--good) 30%,transparent)}
+.mk.no{background:var(--coral);box-shadow:0 0 0 8px color-mix(in srgb,var(--coral) 30%,transparent)}
+.mk svg{width:55%;height:55%}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}}
+.field{display:grid;gap:clamp(3px,1.2vw,10px);width:min(100%,520px);aspect-ratio:1;touch-action:none;-webkit-user-select:none;user-select:none}
+.field i{border-radius:50%;background:light-dark(#dde1f0,#3a4070);transition:background .05s}
+.field i.bl{background:#1f5bff;box-shadow:0 0 0 4px rgba(31,91,255,.35)}
+.field i.ye{background:#ffcc00;box-shadow:0 0 0 4px rgba(255,204,0,.35)}
+.field i.bk{background:#000;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(0,0,0,.4)}
+.field i.bad{background:#14162b;outline:3px solid var(--coral)}
+.lights{display:flex;gap:8px}.lights b{width:14px;height:14px;border-radius:50%;background:var(--line)}.lights b.d{background:var(--good)}.lights b.n{background:var(--coral)}
+.digits{font-family:Fredoka,sans-serif;font-size:clamp(46px,13vw,84px);font-weight:700;letter-spacing:.12em;text-align:center;min-height:1.2em}
+.typed{font-family:Fredoka,sans-serif;font-size:clamp(36px,10vw,60px);font-weight:600;letter-spacing:.14em;min-height:1.3em;text-align:center;border-bottom:4px solid var(--gc);padding:0 10px;min-width:4ch}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:340px}
+.pad button{background:var(--card);border-radius:14px;min-height:60px;font-family:Fredoka,sans-serif;font-size:28px;font-weight:600}
+.grid{display:grid;gap:10px;width:min(100%,420px);aspect-ratio:1}
+.cell{background:var(--card);border-radius:14px;transition:background .08s,transform .08s}
+.cell.on{background:var(--gc);transform:scale(.94)}
+.cell.bad{background:var(--coral)}.cell.hint{background:var(--good);outline:3px dashed #fff;outline-offset:-6px}
+.tgt{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--coral) 0 25%,#fff 25% 42%,var(--coral) 42% 60%,#fff 60% 78%,var(--coral) 78% 100%);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.ret{position:absolute;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;color:var(--ink)}
+.hole{position:absolute;width:12px;height:12px;border-radius:50%;background:#14162b;border:3px solid var(--sun);transform:translate(-50%,-50%)}
+.aimrow{display:flex;gap:10px;width:100%;align-items:center}
+.aimrow .btn{flex:1;font-size:22px;min-height:60px;touch-action:none}
+kbd{font:700 14px Nunito,sans-serif;background:rgba(255,255,255,.25);border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.arena:focus{outline:none}
+.arena.aim{cursor:none}
+.tiltb{min-height:60px;border-radius:14px;padding:0 14px;background:var(--card);font-weight:800;font-size:14px}
+.tiltb[aria-pressed=true]{background:var(--good);color:#fff}
+.hint2{font-size:13px;color:var(--soft);text-align:center}
+.pts{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(56px,14vw,96px);pointer-events:none;text-align:center;line-height:1;z-index:5;animation:rise .9s ease-out forwards;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.pts small{display:block;font-size:20px;font-weight:600;margin-top:6px;color:var(--ink)}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+.next{text-align:center}
+.next .lab{font-weight:800;color:var(--soft)}
+.next h2{font-size:clamp(34px,8vw,52px);color:var(--gc);margin:6px 0}
+
+/* End / results */
+.end{width:100%;max-width:640px;margin:0 auto;padding:20px 16px 30px}
+.score{background:var(--gc,var(--blue));color:#fff;border-radius:22px;padding:22px;text-align:center}
+.score .big{font-size:clamp(64px,18vw,110px);font-weight:700}
+.score .nb{display:inline-block;background:var(--sun);color:#14162b;font-weight:800;border-radius:999px;padding:4px 14px;margin-top:8px}
+.rows{margin:18px 0;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.row .tr{height:16px;border-radius:8px;background:var(--card);overflow:hidden;display:flex}
+.row .tr i{display:block;height:100%;border-radius:8px}
+.row .v{text-align:right;font-family:Fredoka,sans-serif;font-size:17px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.acts .btn{flex:1}
+.res h2{font-size:34px;margin:22px 0 12px}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.rc{background:var(--card);border-radius:16px;padding:14px;border-top:6px solid var(--gc)}
+.rc h3{font-size:18px}.rc .big{font-size:38px;margin-top:6px}
+.rc p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.hist{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+.hist td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.hist td:last-child{text-align:right;font-family:Fredoka,sans-serif;font-size:18px}
+.hist td:first-child{color:var(--soft);white-space:nowrap}
+.empty{color:var(--soft)}
+.rule{font-weight:800;font-size:18px;background:var(--sun);color:#14162b;border-radius:999px;padding:4px 14px}.rule.w{background:var(--coral);color:#fff}
+.sw{background:#8a90a6;border-radius:20px;padding:22px 16px;font:700 clamp(40px,11vw,72px)/1 Fredoka,sans-serif;text-align:center;width:100%;letter-spacing:.04em}
+.opts.cn .opt{font-size:22px;background:#8a90a6;color:#14162b}.opts.cn .opt.ok{background:var(--good);color:#fff}.opts.cn .opt.bad{background:var(--coral);color:#fff}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ofield{display:grid;gap:clamp(3px,1vw,8px);width:min(100%,520px);aspect-ratio:1}
+.oc{border-radius:12px;background:var(--card);font-family:Fredoka,sans-serif;font-weight:600;padding:0;line-height:1;display:grid;place-items:center}
+.oc.hint{outline:4px solid var(--good);outline-offset:-2px}.oc.bad{outline:4px solid var(--coral);outline-offset:-2px}
+.seqs{font:600 clamp(28px,7vw,44px)/1.2 Fredoka,sans-serif;text-align:center}.seqs b{color:var(--gc)}
+.opts.row5{grid-template-columns:repeat(5,minmax(0,1fr))}.opts.row5 .opt{font-size:clamp(18px,5vw,28px)}
+@media(max-width:480px){.opts.row5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opts.big2 .opt{min-height:120px;font-size:clamp(24px,7vw,40px)}
+.dotbox{width:min(100%,600px,50vh);background:var(--card);border-radius:18px;fill:var(--gc)}
+.shpbox{background:var(--card);border-radius:18px;padding:14px;width:min(60%,220px)}
+.shp{width:100%;display:block;fill:var(--gc)}
+.opts.shapes .opt{min-height:0;padding:12px}.opts.shapes .shp{max-width:120px;margin:0 auto;fill:currentColor}
+.pgrid{touch-action:none}.cell.st{background:var(--sun)}
+.dq{width:100%;display:grid;gap:10px;text-align:center}
+.dsum{font:600 clamp(32px,8vw,52px) Fredoka,sans-serif;border-radius:14px;padding:4px}.dsum.ok{background:var(--good);color:#fff}.dsum.bad{background:var(--coral);color:#fff}
+.dfield{width:min(100%,300px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:20px">Laddar…</p></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const app=$('#app');
+const PEN=50,SETS=10,KEY='hjarnspurt.v1';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const speedPts=(t,fast,slow,max,min)=>t<=fast?max:t>=slow?min:Math.round(max-(max-min)*(t-fast)/(slow-fast));
+const now=()=>performance.now();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Text ---------- */
+const L={
+sv:{title:'Hjärnspurt',tag:'Fjorton snabba hjärnutmaningar. Tänk fort, svara rätt.',rules:'10 omgångar per spel · snabbt och rätt ger mer poäng · fel svar ger −50',
+ mix:'Blandat – 10 rundor',mixD:'Slumpade spel efter varandra, svårare för varje runda.',results:'Resultat',resultsD:'Bästa poäng och senaste spel på den här enheten.',
+ best:'Bästa',none:'Inte spelat än',start:'Starta',menu:'Meny',again:'Spela igen',total:'Totalt',newBest:'Nytt rekord!',set:'Omgång {0}/{1}',round:'Runda {0}/{1}',next:'Nästa spel',
+ timeUp:'Tiden är ute!',correct:'Rätt!',wrong:'Fel!',early:'För tidigt!',missed:'Missade!',avoid:'Bra, du lät bli!',wait:'Vänta…',tapGreen:'En blå, en gul och en svart boll tänds – tryck bara på den blå! Tre gånger per fält. Fältet växer från 3×3 till 10×10.',
+ memo:'Memorera!',type:'Skriv in serien',watch:'Titta noga…',turn:'Din tur!',shoot:'Skjut',tilt:'Luta',tiltNA:'Lutning fungerar inte här – dra för att sikta.',
+ aimHint:'Dra med fingret eller musen för att sikta. Skjut med mellanslag eller knappen. Piltangenterna siktar också.',aimTilt:'Luta telefonen för att sikta.',bull:'Mitt i prick!',hit:'Träff!',miss:'Bom!',
+ plays:'{0} spel',last:'Senast {0}',recent:'Senaste spelen',noHist:'Inga resultat än – kör ett spel!',saved:'Resultaten sparas på den här enheten.',synced:'Resultaten sparas även i ditt Claude-konto.',
+ perSet:'Poäng per omgång',level:'Nivå {0}',lvlD:'Svårare för varje omgång och för varje gång du spelar.',ans:'Svaret var {0}',keys:'Tips: tangenterna 1–{0} väljer svar.'},
+fi:{title:'Aivospurtti',tag:'Neljätoista nopeaa aivohaastetta. Ajattele nopeasti, vastaa oikein.',rules:'10 kierrosta per peli · nopea ja oikea vastaus antaa enemmän pisteitä · väärä vastaus −50',
+ mix:'Sekoitus – 10 kierrosta',mixD:'Satunnaisia pelejä peräkkäin, jokainen kierros vaikeampi.',results:'Tulokset',resultsD:'Parhaat pisteet ja viimeisimmät pelit tällä laitteella.',
+ best:'Paras',none:'Ei pelattu vielä',start:'Aloita',menu:'Valikko',again:'Pelaa uudelleen',total:'Yhteensä',newBest:'Uusi ennätys!',set:'Kierros {0}/{1}',round:'Kierros {0}/{1}',next:'Seuraava peli',
+ timeUp:'Aika loppui!',correct:'Oikein!',wrong:'Väärin!',early:'Liian aikaisin!',missed:'Ohi meni!',avoid:'Hyvä, et koskenut!',wait:'Odota…',tapGreen:'Sininen, keltainen ja musta pallo syttyvät – paina vain sinistä! Kolme kertaa per kenttä. Kenttä kasvaa 3×3:sta 10×10:een.',
+ memo:'Muista!',type:'Kirjoita sarja',watch:'Katso tarkkaan…',turn:'Sinun vuorosi!',shoot:'Ammu',tilt:'Kallista',tiltNA:'Kallistus ei toimi tässä – tähtää vetämällä.',
+ aimHint:'Tähtää vetämällä sormella tai hiirellä. Ammu välilyönnillä tai painikkeella. Myös nuolinäppäimillä voi tähdätä.',aimTilt:'Tähtää kallistamalla puhelinta.',bull:'Napakymppi!',hit:'Osuma!',miss:'Huti!',
+ plays:'{0} peliä',last:'Viimeksi {0}',recent:'Viimeisimmät pelit',noHist:'Ei tuloksia vielä – pelaa peli!',saved:'Tulokset tallennetaan tälle laitteelle.',synced:'Tulokset tallennetaan myös Claude-tiliisi.',
+ perSet:'Pisteet kierroksittain',level:'Taso {0}',lvlD:'Vaikeutuu joka kierroksella ja joka pelikerralla.',ans:'Oikea vastaus: {0}',keys:'Vinkki: näppäimet 1–{0} valitsevat vastauksen.'},
+de:{title:'Hirnsprint',tag:'Vierzehn schnelle Denk-Challenges. Schnell denken, richtig antworten.',rules:'10 Runden pro Spiel · schnell und richtig bringt mehr Punkte · falsche Antworten kosten −50',
+ mix:'Gemischt – 10 Runden',mixD:'Zufällige Spiele hintereinander, jede Runde schwieriger.',results:'Ergebnisse',resultsD:'Bestwerte und letzte Spiele auf diesem Gerät.',
+ best:'Bestwert',none:'Noch nicht gespielt',start:'Start',menu:'Menü',again:'Nochmal spielen',total:'Gesamt',newBest:'Neuer Rekord!',set:'Runde {0}/{1}',round:'Runde {0}/{1}',next:'Nächstes Spiel',
+ timeUp:'Zeit abgelaufen!',correct:'Richtig!',wrong:'Falsch!',early:'Zu früh!',missed:'Verpasst!',avoid:'Gut, nicht gedrückt!',wait:'Warten…',tapGreen:'Eine blaue, eine gelbe und eine schwarze Kugel leuchten auf. Tippe nur die blaue an! Dreimal pro Feld. Das Feld wächst von 3×3 auf 10×10.',
+ memo:'Merken!',type:'Gib die Zahlenfolge ein',watch:'Genau hinschauen…',turn:'Du bist dran!',shoot:'Schießen',tilt:'Neigen',tiltNA:'Neigen funktioniert hier nicht – zum Zielen ziehen.',
+ aimHint:'Zum Zielen mit Finger oder Maus ziehen. Schießen mit der Leertaste oder dem Knopf. Pfeiltasten zielen auch.',aimTilt:'Neige dein Handy, um zu zielen.',bull:'Volltreffer!',hit:'Treffer!',miss:'Daneben!',
+ plays:'{0} Spiele',last:'Zuletzt {0}',recent:'Letzte Spiele',noHist:'Noch keine Ergebnisse – spiel eine Runde!',saved:'Die Ergebnisse werden auf diesem Gerät gespeichert.',synced:'Die Ergebnisse werden auch in deinem Claude-Konto gespeichert.',
+ perSet:'Punkte pro Runde',level:'Stufe {0}',lvlD:'Schwieriger mit jeder Runde und jedem Spiel.',ans:'Die Antwort war {0}',keys:'Tipp: Die Tasten 1–{0} wählen eine Antwort.'},
+en:{title:'Brain Sprint',tag:'Fourteen quick brain challenges. Think fast, answer right.',rules:'10 rounds per game · fast and correct scores more · wrong answers cost −50',
+ mix:'Mixed – 10 rounds',mixD:'Random games one after another, harder every round.',results:'Results',resultsD:'Best scores and recent games on this device.',
+ best:'Best',none:'Not played yet',start:'Start',menu:'Menu',again:'Play again',total:'Total',newBest:'New record!',set:'Round {0}/{1}',round:'Round {0}/{1}',next:'Next game',
+ timeUp:'Time’s up!',correct:'Correct!',wrong:'Wrong!',early:'Too early!',missed:'Missed!',avoid:'Nice, you held back!',wait:'Wait…',tapGreen:'A blue, a yellow and a black ball light up. Hit only the blue one! Three times per field. The field grows from 3×3 to 10×10.',
+ memo:'Memorize!',type:'Type the series',watch:'Watch closely…',turn:'Your turn!',shoot:'Shoot',tilt:'Tilt',tiltNA:'Tilt doesn’t work here – drag to aim.',
+ aimHint:'Drag with finger or mouse to aim. Shoot with Space or the button. Arrow keys aim too.',aimTilt:'Tilt your phone to aim.',bull:'Bullseye!',hit:'Hit!',miss:'Miss!',
+ plays:'{0} games',last:'Last {0}',recent:'Recent games',noHist:'No results yet – play a game!',saved:'Results are saved on this device.',synced:'Results are also saved to your Claude account.',
+ perSet:'Points per round',level:'Level {0}',lvlD:'Harder every round and every time you play.',ans:'The answer was {0}',keys:'Tip: keys 1–{0} pick an answer.'}
+};
+const GN={
+math:{sv:['Snabbräkning','Lös talet och välj rätt svar – ju snabbare, desto fler poäng.'],fi:['Pikalaskut','Ratkaise lasku ja valitse oikea vastaus – mitä nopeammin, sitä enemmän pisteitä.'],en:['Quick maths','Solve the sum and pick the right answer. Faster means more points.'],de:['Kopfrechnen','Löse die Rechnung und wähle die richtige Antwort – je schneller, desto mehr Punkte.']},
+react:{sv:['Reaktion','Ett fält av bollar – tryck på den blå så fort du kan, aldrig på gul eller svart. Fältet växer för varje omgång.'],fi:['Reaktio','Pallokenttä – paina sinistä palloa niin nopeasti kuin voit, älä koskaan keltaista tai mustaa. Kenttä kasvaa joka kierroksella.'],en:['Reaction','A field of balls: hit the blue one as fast as you can, never the yellow or black. The field grows every round.'],de:['Reaktion','Ein Feld aus Kugeln: Tippe so schnell wie möglich die blaue an, nie die gelbe oder schwarze. Das Feld wächst jede Runde.']},
+num:{sv:['Sifferminne','Memorera sifferserien och skriv in den så snabbt du kan.'],fi:['Numeromuisti','Muista numerosarja ja kirjoita se mahdollisimman nopeasti.'],en:['Number memory','Memorize the number series, then type it back as fast as you can.'],de:['Zahlengedächtnis','Merke dir die Zahlenfolge und tippe sie so schnell wie möglich ein.']},
+pat:{sv:['Mönsterminne','Se rutorna lysa upp i ordning och upprepa mönstret snabbt.'],fi:['Kuviomuisti','Katso, missä järjestyksessä ruudut syttyvät, ja toista kuvio nopeasti.'],en:['Pattern memory','Watch the tiles light up in order, then repeat the pattern quickly.'],de:['Mustergedächtnis','Sieh zu, in welcher Reihenfolge die Felder aufleuchten, und wiederhole das Muster schnell.']},
+aim:{sv:['Prickskytt','Sikta med hårkorset mot målet och tryck Skjut. Luta telefonen eller dra med fingret.'],fi:['Tarkka-ampuja','Tähtää tähtäimellä maaliin ja paina Ammu. Kallista puhelinta tai vedä sormella.'],en:['Sharpshooter','Line the crosshair up with the target and press Shoot. Tilt your phone or drag to aim.'],de:['Scharfschütze','Bring das Fadenkreuz aufs Ziel und drück Schießen. Handy neigen oder mit dem Finger ziehen.']},
+triv:{sv:['Frågesport','Fem svarsalternativ, ett är rätt. Svara snabbt för fler poäng.'],fi:['Tietovisa','Viisi vaihtoehtoa, yksi on oikein. Vastaa nopeasti saadaksesi enemmän pisteitä.'],en:['Trivia','Five options, one is right. Answer fast for more points.'],de:['Quiz','Fünf Antworten, eine ist richtig. Antworte schnell für mehr Punkte.']}
+};
+const IDS=['math','react','num','pat','aim','triv'];
+const COL={math:'var(--g-math)',react:'var(--g-react)',num:'var(--g-num)',pat:'var(--g-pat)',aim:'var(--g-aim)',triv:'var(--g-triv)',mix:'var(--g-mix)'};
+const ICON={
+math:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 11h10M13 6v10M23 11h10M8 29h10M24 25l8 8M32 25l-8 8"/></svg>',
+react:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M23 3 9 23h10l-3 14 15-21H21z"/></svg>',
+num:'<svg viewBox="0 0 40 40" fill="currentColor"><text x="20" y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="700">123</text></svg>',
+pat:'<svg viewBox="0 0 40 40" fill="currentColor"><rect x="4" y="4" width="9" height="9" rx="2"/><rect x="15.5" y="4" width="9" height="9" rx="2" opacity=".4"/><rect x="27" y="4" width="9" height="9" rx="2" opacity=".4"/><rect x="4" y="15.5" width="9" height="9" rx="2" opacity=".4"/><rect x="15.5" y="15.5" width="9" height="9" rx="2"/><rect x="27" y="15.5" width="9" height="9" rx="2" opacity=".4"/><rect x="4" y="27" width="9" height="9" rx="2" opacity=".4"/><rect x="15.5" y="27" width="9" height="9" rx="2" opacity=".4"/><rect x="27" y="27" width="9" height="9" rx="2"/></svg>',
+aim:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="12"/><circle cx="20" cy="20" r="3" fill="currentColor"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8" stroke-linecap="round"/></svg>',
+triv:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 4C12 4 8 9 8 14h6c0-3 2-5 6-5s6 2 6 4.5c0 5-9 5.5-9 13h6c0-5 9-6 9-13C32 8 27 4 20 4z"/><circle cx="20" cy="33" r="3.5"/></svg>',
+mix:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h7c8 0 10 16 18 16h7M31 23l5 5-5 5M4 28h7c3 0 5-2 7-5M23 15c2-2 3-3 6-3h7M31 7l5 5-5 5"/></svg>',
+res:'<svg viewBox="0 0 40 40" fill="currentColor"><rect x="5" y="22" width="8" height="13" rx="2"/><rect x="16" y="12" width="8" height="23" rx="2"/><rect x="27" y="5" width="8" height="30" rx="2"/></svg>'
+};
+const FLAG={
+sv:'<svg viewBox="0 0 16 10"><rect width="16" height="10" fill="#006aa7"/><rect x="5" width="2" height="10" fill="#fecc02"/><rect y="4" width="16" height="2" fill="#fecc02"/></svg>',
+fi:'<svg viewBox="0 0 18 11"><rect width="18" height="11" fill="#fff"/><rect x="5" width="3" height="11" fill="#002f6c"/><rect y="4" width="18" height="3" fill="#002f6c"/></svg>',
+de:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#c8102e"/><rect y="2" width="9" height="2" fill="#fff"/></svg>',
+en:'<svg viewBox="0 0 60 30"><clipPath id="uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#uk)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>'
+};
+const LANGS=[['sv','Svenska'],['fi','Suomi'],['en','English'],['de','Österreich']];
+
+/* ---------- Trivia bank: [sv, fi, en], each [question, correct, wrong×4] ---------- */
+const TRIV=[
+[['Vad är Australiens huvudstad?','Canberra','Sydney','Melbourne','Perth','Brisbane'],['Mikä on Australian pääkaupunki?','Canberra','Sydney','Melbourne','Perth','Brisbane'],['What is the capital of Australia?','Canberra','Sydney','Melbourne','Perth','Brisbane'],['Was ist die Hauptstadt von Australien?', 'Canberra', 'Sydney', 'Melbourne', 'Perth', 'Brisbane']],
+[['Vilken planet ligger närmast solen?','Merkurius','Venus','Mars','Jorden','Jupiter'],['Mikä planeetta on lähimpänä aurinkoa?','Merkurius','Venus','Mars','Maa','Jupiter'],['Which planet is closest to the Sun?','Mercury','Venus','Mars','Earth','Jupiter'],['Welcher Planet ist der Sonne am nächsten?', 'Merkur', 'Venus', 'Mars', 'Erde', 'Jupiter']],
+[['Hur många sidor har en hexagon?','6','5','7','8','9'],['Montako sivua on kuusikulmiossa?','6','5','7','8','9'],['How many sides does a hexagon have?','6','5','7','8','9'],['Wie viele Seiten hat ein Sechseck?', '6', '5', '7', '8', '9']],
+[['Vilken kemisk beteckning har guld?','Au','Ag','Gd','Go','Fe'],['Mikä on kullan kemiallinen merkki?','Au','Ag','Gd','Go','Fe'],['What is the chemical symbol for gold?','Au','Ag','Gd','Go','Fe'],['Was ist das chemische Zeichen für Gold?', 'Au', 'Ag', 'Gd', 'Go', 'Fe']],
+[['Vem målade Mona Lisa?','Leonardo da Vinci','Michelangelo','Rafael','Rembrandt','Picasso'],['Kuka maalasi Mona Lisan?','Leonardo da Vinci','Michelangelo','Rafael','Rembrandt','Picasso'],['Who painted the Mona Lisa?','Leonardo da Vinci','Michelangelo','Raphael','Rembrandt','Picasso'],['Wer malte die Mona Lisa?', 'Leonardo da Vinci', 'Michelangelo', 'Raffael', 'Rembrandt', 'Picasso']],
+[['Vilket är världens största hav?','Stilla havet','Atlanten','Indiska oceanen','Norra ishavet','Södra ishavet'],['Mikä on maailman suurin valtameri?','Tyynimeri','Atlantti','Intian valtameri','Pohjoinen jäämeri','Eteläinen jäämeri'],['Which is the largest ocean?','Pacific Ocean','Atlantic Ocean','Indian Ocean','Arctic Ocean','Southern Ocean'],['Welcher ist der größte Ozean?', 'Pazifik', 'Atlantik', 'Indischer Ozean', 'Arktischer Ozean', 'Südlicher Ozean']],
+[['Vilket år blev Finland självständigt?','1917','1905','1918','1809','1939'],['Minä vuonna Suomi itsenäistyi?','1917','1905','1918','1809','1939'],['In which year did Finland become independent?','1917','1905','1918','1809','1939'],['In welchem Jahr wurde Finnland unabhängig?', '1917', '1905', '1918', '1809', '1939']],
+[['Vilket är Sveriges högsta berg?','Kebnekaise','Sarektjåkkå','Åreskutan','Helagsfjället','Sylarna'],['Mikä on Ruotsin korkein vuori?','Kebnekaise','Sarektjåkkå','Åreskutan','Helagsfjället','Sylarna'],['What is the highest mountain in Sweden?','Kebnekaise','Sarektjåkkå','Åreskutan','Helagsfjället','Sylarna'],['Wie heißt der höchste Berg Schwedens?', 'Kebnekaise', 'Sarektjåkkå', 'Åreskutan', 'Helagsfjället', 'Sylarna']],
+[['Hur många minuter har ett dygn?','1440','1240','1400','1640','1460'],['Montako minuuttia on vuorokaudessa?','1440','1240','1400','1640','1460'],['How many minutes are there in a day?','1440','1240','1400','1640','1460'],['Wie viele Minuten hat ein Tag?', '1440', '1240', '1400', '1640', '1460']],
+[['Vad är kvadratroten ur 144?','12','14','11','13','16'],['Mikä on luvun 144 neliöjuuri?','12','14','11','13','16'],['What is the square root of 144?','12','14','11','13','16'],['Was ist die Quadratwurzel aus 144?', '12', '14', '11', '13', '16']],
+[['Vilken gas tar växter upp vid fotosyntesen?','Koldioxid','Syre','Kväve','Väte','Helium'],['Mitä kaasua kasvit sitovat yhteyttäessään?','Hiilidioksidia','Happea','Typpeä','Vetyä','Heliumia'],['Which gas do plants take in during photosynthesis?','Carbon dioxide','Oxygen','Nitrogen','Hydrogen','Helium'],['Welches Gas nehmen Pflanzen bei der Fotosynthese auf?', 'Kohlendioxid', 'Sauerstoff', 'Stickstoff', 'Wasserstoff', 'Helium']],
+[['Vem komponerade Finlandia?','Jean Sibelius','Edvard Grieg','Carl Nielsen','Franz Berwald','Toivo Kuula'],['Kuka sävelsi Finlandian?','Jean Sibelius','Edvard Grieg','Carl Nielsen','Franz Berwald','Toivo Kuula'],['Who composed Finlandia?','Jean Sibelius','Edvard Grieg','Carl Nielsen','Franz Berwald','Toivo Kuula'],['Wer komponierte Finlandia?', 'Jean Sibelius', 'Edvard Grieg', 'Carl Nielsen', 'Franz Berwald', 'Toivo Kuula']],
+[['Hur många hjärtan har en bläckfisk (åttaarmad)?','3','1','2','4','8'],['Montako sydäntä mustekalalla on?','3','1','2','4','8'],['How many hearts does an octopus have?','3','1','2','4','8'],['Wie viele Herzen hat ein Oktopus?', '3', '1', '2', '4', '8']],
+[['Ungefär hur snabbt färdas ljuset?','300 000 km/s','30 000 km/s','3 000 000 km/s','150 000 km/s','1 000 000 km/s'],['Kuinka nopeasti valo suunnilleen kulkee?','300 000 km/s','30 000 km/s','3 000 000 km/s','150 000 km/s','1 000 000 km/s'],['Roughly how fast does light travel?','300,000 km/s','30,000 km/s','3,000,000 km/s','150,000 km/s','1,000,000 km/s'],['Wie schnell ist das Licht ungefähr?', '300.000 km/s', '30.000 km/s', '3.000.000 km/s', '150.000 km/s', '1.000.000 km/s']],
+[['Hur många ben har en vuxen människa?','206','186','212','196','230'],['Montako luuta aikuisella ihmisellä on?','206','186','212','196','230'],['How many bones does an adult human have?','206','186','212','196','230'],['Wie viele Knochen hat ein erwachsener Mensch?', '206', '186', '212', '196', '230']],
+[['Vilket är det minsta primtalet?','2','1','3','0','5'],['Mikä on pienin alkuluku?','2','1','3','0','5'],['What is the smallest prime number?','2','1','3','0','5'],['Was ist die kleinste Primzahl?', '2', '1', '3', '0', '5']],
+[['Vilket språk är finskan närmast släkt med?','Estniska','Ungerska','Svenska','Ryska','Lettiska'],['Mille kielelle suomi on lähintä sukua?','Viro','Unkari','Ruotsi','Venäjä','Latvia'],['Which language is Finnish most closely related to?','Estonian','Hungarian','Swedish','Russian','Latvian'],['Mit welcher Sprache ist Finnisch am engsten verwandt?', 'Estnisch', 'Ungarisch', 'Schwedisch', 'Russisch', 'Lettisch']],
+[['Vem skrev böckerna om Pippi Långstrump?','Astrid Lindgren','Selma Lagerlöf','Tove Jansson','Elsa Beskow','Maria Gripe'],['Kuka kirjoitti Peppi Pitkätossu -kirjat?','Astrid Lindgren','Selma Lagerlöf','Tove Jansson','Elsa Beskow','Maria Gripe'],['Who wrote the Pippi Longstocking books?','Astrid Lindgren','Selma Lagerlöf','Tove Jansson','Elsa Beskow','Maria Gripe'],['Wer schrieb die Bücher über Pippi Langstrumpf?', 'Astrid Lindgren', 'Selma Lagerlöf', 'Tove Jansson', 'Elsa Beskow', 'Maria Gripe']],
+[['Vem skapade Mumintrollen?','Tove Jansson','Astrid Lindgren','Zacharias Topelius','Elsa Beskow','Mauri Kunnas'],['Kuka loi muumit?','Tove Jansson','Astrid Lindgren','Zacharias Topelius','Elsa Beskow','Mauri Kunnas'],['Who created the Moomins?','Tove Jansson','Astrid Lindgren','Zacharias Topelius','Elsa Beskow','Mauri Kunnas'],['Wer erfand die Mumins?', 'Tove Jansson', 'Astrid Lindgren', 'Zacharias Topelius', 'Elsa Beskow', 'Mauri Kunnas']],
+[['Vilket grundämne har atomnummer 1?','Väte','Helium','Syre','Kol','Litium'],['Minkä alkuaineen järjestysluku on 1?','Vety','Helium','Happi','Hiili','Litium'],['Which element has atomic number 1?','Hydrogen','Helium','Oxygen','Carbon','Lithium'],['Welches Element hat die Ordnungszahl 1?', 'Wasserstoff', 'Helium', 'Sauerstoff', 'Kohlenstoff', 'Lithium']],
+[['Vilken är solsystemets största planet?','Jupiter','Saturnus','Neptunus','Uranus','Jorden'],['Mikä on aurinkokunnan suurin planeetta?','Jupiter','Saturnus','Neptunus','Uranus','Maa'],['Which is the largest planet in the Solar System?','Jupiter','Saturn','Neptune','Uranus','Earth'],['Welcher ist der größte Planet des Sonnensystems?', 'Jupiter', 'Saturn', 'Neptun', 'Uranus', 'Erde']],
+[['Vad är vinkelsumman i en triangel?','180°','360°','90°','270°','120°'],['Mikä on kolmion kulmien summa?','180°','360°','90°','270°','120°'],['What do the angles of a triangle add up to?','180°','360°','90°','270°','120°'],['Wie groß ist die Winkelsumme im Dreieck?', '180°', '360°', '90°', '270°', '120°']],
+[['Vad är 15 % av 200?','30','15','20','35','25'],['Paljonko on 15 % luvusta 200?','30','15','20','35','25'],['What is 15% of 200?','30','15','20','35','25'],['Wie viel sind 15 % von 200?', '30', '15', '20', '35', '25']],
+[['Vad heter Japans valuta?','Yen','Yuan','Won','Ringgit','Baht'],['Mikä on Japanin valuutta?','Jeni','Juan','Won','Ringgit','Baht'],['What is the currency of Japan?','Yen','Yuan','Won','Ringgit','Baht'],['Wie heißt die Währung Japans?', 'Yen', 'Yuan', 'Won', 'Ringgit', 'Baht']],
+[['Hur många spelare har ett fotbollslag på planen?','11','10','9','12','7'],['Montako pelaajaa jalkapallojoukkueella on kentällä?','11','10','9','12','7'],['How many players does a football team have on the pitch?','11','10','9','12','7'],['Wie viele Spieler hat eine Fußballmannschaft auf dem Feld?', '11', '10', '9', '12', '7']],
+[['Vilket är det hårdaste naturliga materialet?','Diamant','Granit','Kvarts','Järn','Topas'],['Mikä on kovin luonnon materiaali?','Timantti','Graniitti','Kvartsi','Rauta','Topaasi'],['What is the hardest natural material?','Diamond','Granite','Quartz','Iron','Topaz'],['Was ist das härteste natürliche Material?', 'Diamant', 'Granit', 'Quarz', 'Eisen', 'Topas']],
+[['Vilket år gick människan första gången på månen?','1969','1965','1972','1959','1975'],['Minä vuonna ihminen käveli ensimmäisen kerran kuussa?','1969','1965','1972','1959','1975'],['In which year did a person first walk on the Moon?','1969','1965','1972','1959','1975'],['In welchem Jahr betrat erstmals ein Mensch den Mond?', '1969', '1965', '1972', '1959', '1975']],
+[['Vad är det binära talet 1010 i decimalform?','10','12','8','5','20'],['Mikä on binääriluku 1010 kymmenjärjestelmässä?','10','12','8','5','20'],['What is binary 1010 in decimal?','10','12','8','5','20'],['Was ist die Binärzahl 1010 im Dezimalsystem?', '10', '12', '8', '5', '20']],
+[['Vilket tal kommer härnäst: 2, 4, 8, 16, …?','32','24','20','18','30'],['Mikä luku tulee seuraavaksi: 2, 4, 8, 16, …?','32','24','20','18','30'],['What comes next: 2, 4, 8, 16, …?','32','24','20','18','30'],['Welche Zahl kommt als Nächstes: 2, 4, 8, 16, …?', '32', '24', '20', '18', '30']],
+[['Vad är Kanadas huvudstad?','Ottawa','Toronto','Vancouver','Montréal','Québec'],['Mikä on Kanadan pääkaupunki?','Ottawa','Toronto','Vancouver','Montréal','Québec'],['What is the capital of Canada?','Ottawa','Toronto','Vancouver','Montreal','Quebec City'],['Was ist die Hauptstadt von Kanada?', 'Ottawa', 'Toronto', 'Vancouver', 'Montreal', 'Québec']],
+[['Vilket land hör Åland till?','Finland','Sverige','Estland','Danmark','Norge'],['Mihin maahan Ahvenanmaa kuuluu?','Suomi','Ruotsi','Viro','Tanska','Norja'],['Which country do the Åland Islands belong to?','Finland','Sweden','Estonia','Denmark','Norway'],['Zu welchem Land gehören die Ålandinseln?', 'Finnland', 'Schweden', 'Estland', 'Dänemark', 'Norwegen']],
+[['Vilket instrument har normalt 88 tangenter?','Piano','Dragspel','Harpa','Xylofon','Gitarr'],['Missä soittimessa on tavallisesti 88 kosketinta?','Piano','Harmonikka','Harppu','Ksylofoni','Kitara'],['Which instrument normally has 88 keys?','Piano','Accordion','Harp','Xylophone','Guitar'],['Welches Instrument hat normalerweise 88 Tasten?', 'Klavier', 'Akkordeon', 'Harfe', 'Xylophon', 'Gitarre']],
+[['Vid hur många grader Fahrenheit fryser vatten?','32','0','100','212','−32'],['Monessako Fahrenheit-asteessa vesi jäätyy?','32','0','100','212','−32'],['At how many degrees Fahrenheit does water freeze?','32','0','100','212','−32'],['Bei wie vielen Grad Fahrenheit gefriert Wasser?', '32', '0', '100', '212', '−32']],
+[['Vilket är världens till ytan största land?','Ryssland','Kanada','Kina','USA','Brasilien'],['Mikä on pinta-alaltaan maailman suurin maa?','Venäjä','Kanada','Kiina','Yhdysvallat','Brasilia'],['Which is the largest country by area?','Russia','Canada','China','USA','Brazil'],['Welches ist das flächenmäßig größte Land der Welt?', 'Russland', 'Kanada', 'China', 'USA', 'Brasilien']],
+[['Vem formulerade relativitetsteorin?','Albert Einstein','Isaac Newton','Niels Bohr','Galileo Galilei','Marie Curie'],['Kuka kehitti suhteellisuusteorian?','Albert Einstein','Isaac Newton','Niels Bohr','Galileo Galilei','Marie Curie'],['Who developed the theory of relativity?','Albert Einstein','Isaac Newton','Niels Bohr','Galileo Galilei','Marie Curie'],['Wer entwickelte die Relativitätstheorie?', 'Albert Einstein', 'Isaac Newton', 'Niels Bohr', 'Galileo Galilei', 'Marie Curie']],
+[['Kalevala är nationalepos för vilket land?','Finland','Estland','Sverige','Norge','Island'],['Kalevala on minkä maan kansalliseepos?','Suomen','Viron','Ruotsin','Norjan','Islannin'],['The Kalevala is the national epic of which country?','Finland','Estonia','Sweden','Norway','Iceland'],['Das Kalevala ist das Nationalepos welches Landes?', 'Finnland', 'Estland', 'Schweden', 'Norwegen', 'Island']],
+[['Ett racket och en boll kostar 1,10 € tillsammans. Racketen kostar 1 € mer än bollen. Vad kostar bollen?','0,05 €','0,10 €','0,01 €','0,15 €','0,50 €'],['Maila ja pallo maksavat yhdessä 1,10 €. Maila maksaa 1 € enemmän kuin pallo. Paljonko pallo maksaa?','0,05 €','0,10 €','0,01 €','0,15 €','0,50 €'],['A racket and a ball cost €1.10 together. The racket costs €1 more than the ball. What does the ball cost?','€0.05','€0.10','€0.01','€0.15','€0.50'],['Ein Schläger und ein Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Was kostet der Ball?', '0,05 €', '0,10 €', '0,01 €', '0,15 €', '0,50 €']],
+[['I vilken stad står Eiffeltornet?','Paris','Lyon','Bryssel','Marseille','Nice'],['Missä kaupungissa Eiffel-torni on?','Pariisi','Lyon','Bryssel','Marseille','Nizza'],['In which city is the Eiffel Tower?','Paris','Lyon','Brussels','Marseille','Nice'],['In welcher Stadt steht der Eiffelturm?', 'Paris', 'Lyon', 'Brüssel', 'Marseille', 'Nizza']],
+[['Hur många sekunder är det på en timme?','3600','360','6000','3000','1800'],['Montako sekuntia on tunnissa?','3600','360','6000','3000','1800'],['How many seconds are there in an hour?','3600','360','6000','3000','1800'],['Wie viele Sekunden hat eine Stunde?', '3600', '360', '6000', '3000', '1800']],
+[['Om 5 maskiner gör 5 prylar på 5 minuter, hur länge tar det för 100 maskiner att göra 100 prylar?','5 minuter','100 minuter','20 minuter','1 minut','50 minuter'],['Jos 5 konetta tekee 5 esinettä 5 minuutissa, kauanko 100 koneelta kestää tehdä 100 esinettä?','5 minuuttia','100 minuuttia','20 minuuttia','1 minuutti','50 minuuttia'],['If 5 machines make 5 widgets in 5 minutes, how long do 100 machines take to make 100 widgets?','5 minutes','100 minutes','20 minutes','1 minute','50 minutes'],['Wenn 5 Maschinen 5 Teile in 5 Minuten herstellen, wie lange brauchen 100 Maschinen für 100 Teile?', '5 Minuten', '100 Minuten', '20 Minuten', '1 Minute', '50 Minuten']],
+[['Vilken världsdel ligger Egypten i?','Afrika','Asien','Europa','Sydamerika','Oceanien'],['Missä maanosassa Egypti sijaitsee?','Afrikassa','Aasiassa','Euroopassa','Etelä-Amerikassa','Oseaniassa'],['On which continent is Egypt?','Africa','Asia','Europe','South America','Oceania'],['Auf welchem Kontinent liegt Ägypten?', 'Afrika', 'Asien', 'Europa', 'Südamerika', 'Ozeanien']]
+];
+
+/* ---------- State & saving ---------- */
+const DEF={lang:'sv',diff:'normal',res:{},hist:[],seen:[]};
+let S;
+try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){S={...DEF}}
+if(!L[S.lang])S.lang='sv';
+if(!['easy','normal','hard'].includes(S.diff))S.diff='normal';
+const rk=m=>S.diff==='normal'?m:m+'@'+S.diff;
+const kOf=i=>S.diff==='easy'?Math.floor(i*0.6):S.diff==='hard'?Math.min(9,3+i):i;
+let cloud=null;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function merge(o){
+  if(!o)return;
+  for(const[m,r]of Object.entries(o.res||{})){const a=S.res[m];S.res[m]=a?{best:Math.max(a.best,r.best),plays:Math.max(a.plays,r.plays),last:a.at>=r.at?a.last:r.last,at:Math.max(a.at||0,r.at||0)}:r}
+  const seen=new Set(S.hist.map(h=>h.t));
+  for(const h of o.hist||[])if(!seen.has(h.t))S.hist.push(h);
+  S.hist.sort((a,b)=>b.t-a.t);S.hist=S.hist.slice(0,60);
+}
+function save(){
+  saveLocal();
+  if(cloud)cloud.set({res:S.res,hist:S.hist}).catch(()=>{});
+}
+async function initCloud(){
+  try{
+    if(!window.claude?.use)return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const doc=db.doc('data/users/'+id+'/brain');
+    const snap=await doc.get();
+    if(snap.exists)merge(snap.data());
+    cloud=doc;saveLocal();
+    if(screen==='menu'||screen==='results')render[screen]();
+  }catch(e){}
+}
+
+/* ---------- Helpers ---------- */
+const t=(k,...a)=>{let s=L[S.lang][k]??L.en[k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
+const gname=g=>g==='mix'?t('mix'):GN[g][S.lang][0];
+const gdesc=g=>g==='mix'?t('mixD'):GN[g][S.lang][1];
+const fmtDate=ms=>new Date(ms).toLocaleString({sv:'sv-SE',fi:'fi-FI',en:'en-GB',de:'de-AT'}[S.lang],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let screen='menu',ctx=null,tiltOn=false;
+function kill(){if(ctx){ctx.dead=true;ctx.timers.forEach(clearTimeout);ctx.onkey=null;ctx.stop?.();}ctx=null}
+function newCtx(){kill();const c={dead:false,timers:[],onkey:null};c.wait=ms=>new Promise(r=>c.timers.push(setTimeout(()=>{if(!c.dead)r()},ms)));c.later=(fn,ms)=>{const id=setTimeout(()=>{if(!c.dead)fn()},ms);c.timers.push(id);return id};ctx=c;return c}
+addEventListener('keydown',e=>{if(!ctx?.onkey)return;if(e.key===' '&&e.target?.tagName==='BUTTON'){e.preventDefault()}if(!e.repeat)ctx.onkey(e)},true);
+function timebar(st,ms,c){const b=document.createElement('div');b.className='tbar';b.innerHTML='<i></i>';st.prepend(b);const i=b.firstChild;i.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards'});return b}
+
+/* ---------- Games: run(stage, k, ctx) -> Promise<{pts,label}> ---------- */
+const GAMES={};
+
+GAMES.math=(st,k,c)=>new Promise(done=>{
+  const lvl=k<3?0:k<6?1:2;
+  const op=pick([['+','−'],['+','−','×'],['+','−','×','÷']][lvl]);
+  let a,b,ans;
+  if(op==='+'){const m=[12,60,250][lvl];a=rnd(2,m);b=rnd(2,m);ans=a+b}
+  else if(op==='−'){const m=[20,100,400][lvl];a=rnd(6,m);b=rnd(2,a-1);ans=a-b}
+  else if(op==='×'){if(lvl===1){a=rnd(2,10);b=rnd(2,10)}else{a=rnd(11,25);b=rnd(3,9)}ans=a*b}
+  else{b=rnd(2,12);ans=rnd(2,12);a=b*ans}
+  const cand=shuffle([ans+1,ans-1,ans+2,ans-2,ans+10,ans-10,op==='×'?ans+b:ans+3,op==='×'?ans-a:ans-3]).filter(x=>x>=0&&x!==ans);
+  const opts=shuffle([ans,...[...new Set(cand)].slice(0,3)]);
+  const LIM=12000;
+  st.innerHTML=`<div class="q">${a} ${op} ${b}</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><p class="hint2">${t('keys',4)}</p>`;
+  timebar(st,LIM,c);
+  const t0=now();let over=false;
+  const finish=i=>{if(over)return;over=true;const tm=now()-t0;const btns=st.querySelectorAll('.opt');
+    btns.forEach((x,j)=>{if(opts[j]===ans)x.classList.add('ok')});
+    if(i>=0&&opts[i]!==ans)btns[i].classList.add('bad');
+    const ok=i>=0&&opts[i]===ans;
+    c.later(()=>done(ok?{pts:speedPts(tm,1500,10000,100,10),label:t('correct')}:{pts:-PEN,label:i<0?t('timeUp'):t('wrong')}),650)};
+  st.querySelectorAll('.opt').forEach(x=>x.onclick=()=>finish(+x.dataset.i));
+  c.onkey=e=>{const n=+e.key;if(n>=1&&n<=4)finish(n-1)};
+  c.later(()=>finish(-1),LIM);
+});
+
+GAMES.react=(st,k,c)=>new Promise(done=>{
+  const n=Math.min(10,3+k),LIGHTS=3;
+  st.innerHTML=`<div class="msg">${t('wait')}</div><div class="field" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${'<i></i>'.repeat(n*n)}</div><div class="lights">${'<b></b>'.repeat(LIGHTS)}</div><p class="hint2">${t('tapGreen')}</p>`;
+  const f=$('.field',st),balls=[...f.children],msg=$('.msg',st),lb=[...st.querySelectorAll('.lights b')];
+  let phase='wait',lit=-1,t0=0,shot=0,total=0,hideT=0;
+  const next=()=>{
+    if(shot===LIGHTS){phase='end';c.onkey=null;c.later(()=>done({pts:total,label:total<0?t('wrong'):t('correct')}),500);return}
+    phase='wait';msg.textContent=t('wait');
+    c.later(()=>{
+      const ix=shuffle(balls.map((_,i)=>i)).slice(0,3);lit=ix[0];
+      balls[ix[0]].className='bl';balls[ix[1]].className='ye';balls[ix[2]].className='bk';
+      phase='show';t0=now();msg.textContent='';
+      hideT=c.later(()=>{if(phase!=='show')return;
+        balls.forEach(b=>b.className='');res(-PEN,t('missed'))},Math.max(1000,1700-k*60));
+    },rnd(700,2000));
+  };
+  const res=(p,label,badIdx)=>{
+    phase='gap';clearTimeout(hideT);total+=p;
+    lb[shot].className=p<0?'n':'d';shot++;
+    msg.textContent=label;msg.style.color=p<0?'var(--coral)':'var(--good)';
+    if(badIdx!=null&&badIdx!==lit)balls[badIdx].className='bad';
+    c.later(()=>{balls.forEach(b=>b.className='');msg.style.color='';next()},650);
+  };
+  f.addEventListener('pointerdown',e=>{e.preventDefault();
+    const i=balls.indexOf(e.target);
+    if(phase==='wait'){res(-PEN,t('early'),i>=0?i:null);return}
+    if(phase!=='show')return;
+    if(i===lit){const rt=now()-t0;res(Math.round(speedPts(rt,300,1100,100,10)/LIGHTS),Math.round(rt)+' ms')}
+    else if(i>=0)res(-PEN,t('wrong'),i);
+  });
+  c.onkey=null;
+  next();
+});
+
+GAMES.num=(st,k,c)=>new Promise(done=>{
+  const len=[3,4,4,5,5,6,6,7,7,8][k];
+  let s='';for(let i=0;i<len;i++)s+=rnd(0,9);
+  const showMs=700+450*len;
+  st.innerHTML=`<div class="msg">${t('memo')}</div><div class="digits">${s}</div>`;
+  timebar(st,showMs,c);
+  c.later(()=>{
+    const LIM=12000+len*1500;
+    st.innerHTML=`<div class="msg">${t('type')}</div><div class="typed">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(x=>`<button data-k="${x}">${x}</button>`).join('')}</div>`;
+    timebar(st,LIM,c);
+    const ty=$('.typed',st);let v='',over=false;const t0=now();
+    const fin=timeout=>{if(over)return;over=true;c.onkey=null;const tm=now()-t0;const ok=!timeout&&v===s;
+      ty.style.color=ok?'var(--good)':'var(--coral)';
+      if(!ok)$('.msg',st).textContent=t('ans',s);
+      c.later(()=>done(ok?{pts:speedPts(tm,len*450,len*1500+2500,50+10*len,10),label:t('correct')}:{pts:-PEN,label:timeout?t('timeUp'):t('wrong')}),ok?500:1400)};
+    const press=x=>{if(over)return;if(x==='⌫')v=v.slice(0,-1);else if(x==='✓'){if(v)fin(false);return}else if(v.length<len)v+=x;
+      ty.textContent=v||'\u00a0';if(v.length===len)fin(false)};
+    st.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>press(b.dataset.k));
+    c.onkey=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('✓')};
+    c.later(()=>fin(true),LIM);
+  },showMs);
+});
+
+GAMES.pat=(st,k,c)=>new Promise(done=>{
+  const n=k<4?3:4,len=[3,3,4,4,5,5,6,6,7,8][k];
+  const seq=[];while(seq.length<len){const x=rnd(0,n*n-1);if(x!==seq.at(-1))seq.push(x)}
+  st.innerHTML=`<div class="msg">${t('watch')}</div><div class="grid" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({length:n*n},(_,i)=>`<button class="cell" data-i="${i}" disabled aria-label="${i+1}"></button>`).join('')}</div>`;
+  const cells=[...st.querySelectorAll('.cell')],msg=$('.msg',st);
+  const on=k>=6?400:480,off=k>=6?120:160;
+  (async()=>{
+    await c.wait(600);
+    for(const i of seq){cells[i].classList.add('on');await c.wait(on);cells[i].classList.remove('on');await c.wait(off)}
+    msg.textContent=t('turn');cells.forEach(x=>x.disabled=false);
+    const LIM=len*2000+5000;let pos=0,over=false;const t0=now();
+    const fin=r=>{if(over)return;over=true;cells.forEach(x=>x.disabled=true);c.later(()=>done(r),r.pts<0?1100:450)};
+    cells.forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();if(over)return;const i=+x.dataset.i;
+      if(i===seq[pos]){x.classList.add('on');c.later(()=>x.classList.remove('on'),160);pos++;
+        if(pos===len){const tm=now()-t0;msg.textContent=t('correct');fin({pts:speedPts(tm,len*350,len*1100+2000,50+10*len,10),label:t('correct')})}}
+      else{x.classList.add('bad');cells[seq[pos]].classList.add('hint');msg.textContent=t('wrong');fin({pts:-PEN,label:t('wrong')})}}));
+    timebar(st,LIM,c);
+    c.later(()=>{msg.textContent=t('timeUp');fin({pts:-PEN,label:t('timeUp')})},LIM);
+  })();
+});
+
+let ori=null,oriSeen=false;
+addEventListener('deviceorientation',e=>{if(e.gamma!=null){ori={b:e.beta,g:e.gamma};oriSeen=true}});
+async function enableTilt(){
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return false}}catch(e){return false}
+  if(oriSeen)return true;
+  await new Promise(r=>setTimeout(r,1200));
+  return oriSeen;
+}
+const aimLevel=()=>Math.min(10,S.res.aim?.plays||0);
+GAMES.aim=(st,k,c)=>new Promise(done=>{
+  st.innerHTML=`<div class="arena aim"><div class="tgt"></div><svg class="ret" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="32" cy="32" r="20"/><path d="M32 4v18M32 42v18M4 32h18M42 32h18"/><circle cx="32" cy="32" r="2" fill="currentColor"/></svg></div>
+  <div class="aimrow"><button class="tiltb" aria-pressed="${tiltOn}">${t('tilt')}</button><button class="btn sh">${t('shoot')} <kbd>␣</kbd></button></div><p class="hint2">${tiltOn?t('aimTilt'):t('aimHint')}</p>`;
+  const ar=$('.arena',st),tg=$('.tgt',st),ret=$('.ret',st),hint=$('.hint2',st),tb=$('.tiltb',st);
+  const W=ar.clientWidth,H=ar.clientHeight,base=Math.min(W,H);
+  const lvl=c.mode==='aim'?aimLevel():0,D=k+2*lvl;
+  const fine=matchMedia('(pointer:fine)').matches,HM=fine?1.6:1;
+  const R=Math.max(11,base*(fine?0.11:0.15)*Math.pow(0.94,D));
+  const pad=R+10;
+  let tx=rnd(pad,W-pad),ty=rnd(pad,H-pad);
+  const sp=D>=(fine?1:3)?Math.min(base*0.55,base*(0.04+0.02*(D-(fine?1:3)))*(fine?1.3:1)):0,ang=Math.random()*6.28;let vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp;
+  tg.style.width=tg.style.height=R*2+'px';
+  let cx=W/2,cy=H/2,gx=cx,gy=cy;const keys={};
+  let cal=ori?{...ori}:null;
+  const amp=Math.min(base*0.12,base*(0.012+0.004*D)*HM);let turn=0,rvx=0,rvy=0;
+  const wA=Math.min(base*0.25,base*(0.04+0.008*D)*HM),wf=[0.5+Math.random()*0.5,0.5+Math.random()*0.5,1.4+Math.random()*0.8,1.4+Math.random()*0.8],wp=[0,0,0,0].map(()=>Math.random()*6.28);
+  const Kp=fine?32:70,Kd=fine?5.5:12;
+  let last=now(),t0=last,over=false,raf;
+  const loop=()=>{
+    const tm=now(),dt=Math.min(50,tm-last)/1000;last=tm;
+    if(sp){if(D>=8&&(turn-=dt)<=0){turn=0.6+Math.random()*1.2;const a2=Math.random()*6.28;vx=Math.cos(a2)*sp;vy=Math.sin(a2)*sp}tx+=vx*dt;ty+=vy*dt;if(tx<pad||tx>W-pad)vx*=-1;if(ty<pad||ty>H-pad)vy*=-1;tx=Math.max(pad,Math.min(W-pad,tx));ty=Math.max(pad,Math.min(H-pad,ty))}
+    if(tiltOn&&ori){if(!cal)cal={...ori};const a=(window.screen.orientation?.angle??window.orientation??0);let dx=ori.g-cal.g,dy=ori.b-cal.b;if(a===90){[dx,dy]=[dy,-dx]}else if(a===-90||a===270){[dx,dy]=[-dy,dx]}gx=W/2+dx*base/45;gy=H/2+dy*base/45}
+    const ks=base*0.9*dt;if(keys.ArrowLeft)gx-=ks;if(keys.ArrowRight)gx+=ks;if(keys.ArrowUp)gy-=ks;if(keys.ArrowDown)gy+=ks;
+    gx=Math.max(0,Math.min(W,gx));gy=Math.max(0,Math.min(H,gy));
+    const s=(tm-t0)/1000;
+    const wx=wA*(0.7*Math.sin(s*wf[0]+wp[0])+0.3*Math.sin(s*wf[2]+wp[2])),wy=wA*(0.7*Math.sin(s*wf[1]+wp[1])+0.3*Math.sin(s*wf[3]+wp[3]));
+    rvx+=((gx+wx-cx)*Kp-rvx*Kd)*dt;rvy+=((gy+wy-cy)*Kp-rvy*Kd)*dt;cx+=rvx*dt;cy+=rvy*dt;
+    const rx=cx+amp*(Math.sin(s*1.7)+0.6*Math.sin(s*3.1+1)),ry=cy+amp*(Math.cos(s*1.3)+0.6*Math.sin(s*2.7+2));
+    ret.style.left=rx+'px';ret.style.top=ry+'px';tg.style.left=tx+'px';tg.style.top=ty+'px';
+    ret._x=rx;ret._y=ry;
+    if(!over)raf=requestAnimationFrame(loop);
+  };
+  c.stop=()=>cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(loop);
+  let drag=null;
+  ar.tabIndex=0;try{window.focus();ar.focus({preventScroll:true})}catch(_){}
+  ar.addEventListener('pointerenter',()=>{try{window.focus();ar.focus({preventScroll:true})}catch(_){}});
+  ar.addEventListener('pointerdown',e=>{e.preventDefault();try{ar.focus({preventScroll:true})}catch(_){}
+    if(drag&&drag.id!==e.pointerId){shoot();return}
+    ar.setPointerCapture?.(e.pointerId);drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
+  ar.addEventListener('pointermove',e=>{if(tiltOn)return;
+    if(e.pointerType==='mouse'&&!drag){const r=ar.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;return}
+    if(drag&&drag.id===e.pointerId){gx+=(e.clientX-drag.x)*1.3;gy+=(e.clientY-drag.y)*1.3;drag.x=e.clientX;drag.y=e.clientY}});
+  const up=e=>{if(drag&&drag.id===e.pointerId)drag=null};ar.addEventListener('pointerup',up);ar.addEventListener('pointercancel',up);
+  tb.onclick=async()=>{tb.blur();
+    if(tiltOn){tiltOn=false;tb.setAttribute('aria-pressed','false');hint.textContent=t('aimHint');return}
+    const ok=await enableTilt();if(c.dead)return;
+    if(ok){tiltOn=true;cal={...ori};tb.setAttribute('aria-pressed','true');hint.textContent=t('aimTilt')}
+    else{hint.textContent=t('tiltNA')}
+  };
+  const LIM=Math.max(4000,10000-250*D);timebar(st,LIM,c);
+  const shoot=()=>{if(over)return;over=true;cancelAnimationFrame(raf);const tm=now()-t0;
+    const d=Math.hypot(ret._x-tx,ret._y-ty);const h=document.createElement('div');h.className='hole';h.style.left=ret._x+'px';h.style.top=ret._y+'px';ar.append(h);
+    const ring=d<=R*0.25?1:d<=R*0.6?0.55:d<=R?0.25:0;
+    const r=ring?{pts:Math.round(ring*speedPts(tm,1200,8000,100,30)),label:ring===1?t('bull'):t('hit')}:{pts:-PEN,label:t('miss')};
+    c.onkey=null;c.later(()=>done(r),650)};
+  const shb=$('.sh',st);shb.addEventListener('pointerdown',e=>{e.preventDefault();shb.blur();shoot()});shb.onclick=e=>{if(e.detail===0)shoot()};
+  c.onkey=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();shoot()}else if(e.key.startsWith('Arrow')){e.preventDefault();keys[e.key]=1}};
+  const ku=e=>{delete keys[e.key]};addEventListener('keyup',ku);
+  const oldStop=c.stop;c.stop=()=>{oldStop();removeEventListener('keyup',ku)};
+  c.later(()=>{if(over)return;over=true;cancelAnimationFrame(raf);done({pts:-PEN,label:t('timeUp')})},LIM);
+});
+
+function nextTrivia(){
+  let pool=TRIV.map((_,i)=>i).filter(i=>!S.seen.includes(i));
+  if(!pool.length){S.seen=[];pool=TRIV.map((_,i)=>i)}
+  const i=pick(pool);S.seen.push(i);saveLocal();return i;
+}
+GAMES.triv=(st,k,c)=>new Promise(done=>{
+  const q=TRIV[nextTrivia()][{sv:0,fi:1,en:2,de:3}[S.lang]];
+  const opts=shuffle([0,1,2,3,4]);
+  const LIM=15000;
+  st.innerHTML=`<div class="tq">${esc(q[0])}</div><div class="opts five">${opts.map((o,i)=>`<button class="opt" data-o="${o}"><b>${i+1}</b>${esc(q[o+1])}</button>`).join('')}</div><p class="hint2">${t('keys',5)}</p>`;
+  timebar(st,LIM,c);
+  const btns=[...st.querySelectorAll('.opt')];const t0=now();let over=false;
+  const fin=i=>{if(over)return;over=true;c.onkey=null;const tm=now()-t0;
+    btns.forEach(b=>{if(b.dataset.o==='0')b.classList.add('ok')});
+    const ok=i>=0&&btns[i].dataset.o==='0';if(i>=0&&!ok)btns[i].classList.add('bad');
+    c.later(()=>done(ok?{pts:speedPts(tm,2000,15000,100,10),label:t('correct')}:{pts:-PEN,label:i<0?t('timeUp'):t('wrong')}),ok?700:1400)};
+  btns.forEach((b,i)=>b.onclick=()=>fin(i));
+  c.onkey=e=>{const n=+e.key;if(n>=1&&n<=5)fin(n-1)};
+  c.later(()=>fin(-1),LIM);
+});
+
+/* ---------- New games (batch 2) ---------- */
+const L2={
+sv:{diff:'Svårighetsgrad',d_easy:'Lätt',d_normal:'Normal',d_hard:'Svår',sInk:'Välj FÄRGEN på texten',sWord:'Välj vad ORDET säger',oddQ:'Hitta den som skiljer sig!',seqQ:'Vilket tal kommer härnäst?',bigQ:'Vilken blir störst?',dotQ:'Hur många prickar?',rotQ:'Samma form, bara roterad (inte spegelvänd):',pathW:'Följ vägen…',pathD:'Rita vägen!',dualQ:'Stämmer det?',yes:'Rätt',no:'Fel',dualH:'Tryck också på de blå bollarna!',cn:['blå','gul','vit','svart']},
+fi:{diff:'Vaikeustaso',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',sInk:'Valitse tekstin VÄRI',sWord:'Valitse, mitä SANA sanoo',oddQ:'Löydä erilainen!',seqQ:'Mikä luku tulee seuraavaksi?',bigQ:'Kumpi on suurempi?',dotQ:'Montako pistettä?',rotQ:'Sama muoto vain kierrettynä (ei peilattu):',pathW:'Seuraa reittiä…',pathD:'Piirrä reitti!',dualQ:'Pitääkö paikkansa?',yes:'Oikein',no:'Väärin',dualH:'Paina myös sinisiä palloja!',cn:['sininen','keltainen','valkoinen','musta']},
+en:{diff:'Difficulty',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',sInk:'Pick the INK colour',sWord:'Pick what the WORD says',oddQ:'Find the odd one!',seqQ:'What comes next?',bigQ:'Which is bigger?',dotQ:'How many dots?',rotQ:'Same shape, only rotated (not mirrored):',pathW:'Follow the route…',pathD:'Draw the route!',dualQ:'Is it right?',yes:'Right',no:'Wrong',dualH:'Hit the blue balls too!',cn:['blue','yellow','white','black']},
+de:{diff:'Schwierigkeit',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',sInk:'Wähle die FARBE der Schrift',sWord:'Wähle, was das WORT sagt',oddQ:'Finde den Ausreißer!',seqQ:'Welche Zahl kommt als Nächstes?',bigQ:'Was ist größer?',dotQ:'Wie viele Punkte?',rotQ:'Gleiche Form, nur gedreht (nicht gespiegelt):',pathW:'Folge dem Weg…',pathD:'Zeichne den Weg!',dualQ:'Stimmt das?',yes:'Richtig',no:'Falsch',dualH:'Tippe auch auf die blauen Kugeln!',cn:['blau','gelb','weiß','schwarz']}
+};
+for(const[l,o]of Object.entries(L2))Object.assign(L[l],o);
+Object.assign(GN,{
+stroop:{sv:['Färgkrock','Ordet säger en färg men är skrivet i en annan. Välj rätt – läs regeln!'],fi:['Värikaaos','Sana kertoo yhden värin mutta on kirjoitettu toisella. Valitse oikein – lue sääntö!'],en:['Colour clash','The word names one colour but is printed in another. Pick right – read the rule!'],de:['Farbchaos','Das Wort nennt eine Farbe, ist aber in einer anderen gedruckt. Wähle richtig – lies die Regel!']},
+odd:{sv:['Hitta avvikaren','En av symbolerna skiljer sig lite. Hitta den snabbt – rutnätet växer.'],fi:['Etsi erilainen','Yksi symboleista on hieman erilainen. Löydä se nopeasti – ruudukko kasvaa.'],en:['Odd one out','One symbol is slightly different. Find it fast – the grid keeps growing.'],de:['Finde den Ausreißer','Ein Symbol ist etwas anders. Finde es schnell – das Raster wächst.']},
+seq:{sv:['Talföljder','Hitta logiken och välj nästa tal i följden.'],fi:['Lukujonot','Löydä logiikka ja valitse jonon seuraava luku.'],en:['Number sequences','Spot the logic and pick the next number in the series.'],de:['Zahlenfolgen','Finde die Logik und wähle die nächste Zahl der Folge.']},
+big:{sv:['Störst vinner','Två uträkningar – tryck på den som blir störst. Uppskatta, räkna inte!'],fi:['Suurempi voittaa','Kaksi laskua – paina sitä, jonka tulos on suurempi. Arvioi, älä laske!'],en:['Bigger or smaller','Two sums – tap the one with the bigger result. Estimate, don’t calculate!'],de:['Größer gewinnt','Zwei Rechnungen – tippe auf die mit dem größeren Ergebnis. Schätzen, nicht rechnen!']},
+dots:{sv:['Räkna prickar','Ett moln av prickar blinkar till. Hur många var det?'],fi:['Laske pisteet','Pisteparvi välähtää hetken. Montako niitä oli?'],en:['Count the dots','A cloud of dots flashes up. How many were there?'],de:['Punkte zählen','Eine Punktwolke blitzt kurz auf. Wie viele waren es?']},
+rot:{sv:['Rotera formen','Vilket alternativ är samma form, bara vriden – inte spegelvänd?'],fi:['Kierrä muotoa','Mikä vaihtoehto on sama muoto vain kierrettynä – ei peilattuna?'],en:['Mental rotation','Which option is the same shape, just rotated – not mirrored?'],de:['Formen drehen','Welche Option ist dieselbe Form, nur gedreht – nicht gespiegelt?']},
+path:{sv:['Vägminne','En väg ritas över rutnätet. Dra samma väg med fingret eller musen.'],fi:['Reittimuisti','Ruudukkoon piirtyy reitti. Piirrä sama reitti sormella tai hiirellä.'],en:['Path memory','A route is drawn across the grid. Trace the same route with finger or mouse.'],de:['Wegegedächtnis','Ein Weg wird über das Raster gezeichnet. Zieh denselben Weg mit Finger oder Maus nach.']},
+dual:{sv:['Dubbeluppdrag','Avgör om talet stämmer – och tryck samtidigt på blå bollar som tänds.'],fi:['Kaksoistehtävä','Päätä, onko lasku oikein – ja paina samalla syttyviä sinisiä palloja.'],en:['Dual task','Judge whether the sum is right – while hitting blue balls as they light up.'],de:['Doppelaufgabe','Entscheide, ob die Rechnung stimmt – und tippe gleichzeitig auf aufleuchtende blaue Kugeln.']}
+});
+IDS.push('stroop','odd','seq','big','dots','rot','path','dual');
+Object.assign(COL,{stroop:'#d6336c',odd:'#4c6ef5',seq:'#1864ab',big:'#343a40',dots:'#0891b2',rot:'#a21caf',path:'#5f3dc4',dual:'#475569'});
+Object.assign(ICON,{
+stroop:'<svg viewBox="0 0 40 40"><text x="20" y="29" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" font-weight="700" fill="currentColor">Aa</text></svg>',
+odd:'<svg viewBox="0 0 40 40" fill="currentColor"><circle cx="10" cy="10" r="6"/><circle cx="30" cy="10" r="6"/><circle cx="10" cy="30" r="6"/><rect x="24" y="24" width="12" height="12" rx="2"/></svg>',
+seq:'<svg viewBox="0 0 40 40"><text x="20" y="27" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="currentColor">2 4 ?</text></svg>',
+big:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10l20 10-20 10"/></svg>',
+dots:'<svg viewBox="0 0 40 40" fill="currentColor"><circle cx="9" cy="10" r="3.5"/><circle cx="22" cy="7" r="3.5"/><circle cx="31" cy="17" r="3.5"/><circle cx="15" cy="21" r="3.5"/><circle cx="8" cy="32" r="3.5"/><circle cx="24" cy="30" r="3.5"/><circle cx="33" cy="33" r="3.5"/></svg>',
+rot:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 20a12 12 0 1 1-4-9"/><path d="M29 4v8h-8"/></svg>',
+path:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 33V20h13V8h13"/><circle cx="7" cy="33" r="3" fill="currentColor"/></svg>',
+dual:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="28" r="9"/></svg>'
+});
+
+function choose(st,c,{top,opts,ok,LIM,fast,slow,max=100,cls=''}){return new Promise(done=>{
+  st.innerHTML=`${top}<div class="opts ${cls}">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><p class="hint2">${t('keys',opts.length)}</p>`;
+  timebar(st,LIM,c);
+  const btns=[...st.querySelectorAll('.opt')];const t0=now();let over=false;
+  const fin=i=>{if(over)return;over=true;c.onkey=null;const tm=now()-t0;btns[ok].classList.add('ok');const good=i===ok;if(i>=0&&!good)btns[i].classList.add('bad');
+    c.later(()=>done(good?{pts:speedPts(tm,fast,slow,max,10),label:t('correct')}:{pts:-PEN,label:i<0?t('timeUp'):t('wrong')}),good?550:1200)};
+  btns.forEach((b,i)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();fin(i)});b.onclick=e=>{if(e.detail===0)fin(i)}});
+  c.onkey=e=>{const n=+e.key;if(n>=1&&n<=opts.length)fin(n-1)};
+  c.later(()=>fin(-1),LIM);
+})}
+
+const INK=['#1f5bff','#ffd400','#ffffff','#000000'];
+GAMES.stroop=(st,k,c)=>{
+  const nC=4,cn=t('cn');
+  const idx=shuffle([...Array(nC).keys()]);
+  const word=idx[0],ink=(k<2&&Math.random()<0.3)?word:idx[1];
+  const rule=k>=6&&Math.random()<0.5?'word':'ink';
+  const ans=rule==='ink'?ink:word;
+  const oi=shuffle([...Array(nC).keys()]);
+  const opts=oi.map((ci,j)=>`<span${k>=4?` style="color:${INK[oi[(j+1)%nC]]}"`:''}>${cn[ci]}</span>`);
+  const top=`<div class="rule${rule==='word'?' w':''}">${t(rule==='ink'?'sInk':'sWord')}</div><div class="sw" style="color:${INK[ink]}">${cn[word].toUpperCase()}</div>`;
+  return choose(st,c,{top,opts,ok:oi.indexOf(ans),LIM:k>=6?5000:6500,fast:900,slow:5000,cls:'cn'});
+};
+
+const PAIRS=[['O','Q'],['E','F'],['b','d'],['p','q'],['6','9'],['M','N'],['C','G'],['8','B'],['5','S'],['V','W'],['u','n'],['R','P'],['m','n']];
+GAMES.odd=(st,k,c)=>new Promise(done=>{
+  const n=Math.min(8,3+Math.floor(k*0.6)),N=n*n,odd=rnd(0,N-1);
+  const fs=Math.round(Math.min(innerWidth*0.9,520)/n*0.5);
+  let cells;
+  if(k%2===0){const pr=shuffle(pick(PAIRS));cells=Array.from({length:N},(_,i)=>`<button class="oc ch" data-i="${i}" style="font-size:${fs}px">${i===odd?pr[1]:pr[0]}</button>`)}
+  else{const h=rnd(0,359),d=Math.max(4,18-1.5*k),sgn=Math.random()<.5?-1:1;cells=Array.from({length:N},(_,i)=>`<button class="oc" data-i="${i}" style="background:hsl(${h} 70% ${i===odd?55+sgn*d:55}%)"></button>`)}
+  st.innerHTML=`<div class="msg">${t('oddQ')}</div><div class="ofield" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${cells.join('')}</div>`;
+  const LIM=10000;timebar(st,LIM,c);
+  const bs=[...st.querySelectorAll('.oc')];const t0=now();let over=false;
+  const fin=i=>{if(over)return;over=true;const tm=now()-t0;bs[odd].classList.add('hint');
+    if(i>=0&&i!==odd)bs[i].classList.add('bad');
+    c.later(()=>done(i===odd?{pts:speedPts(tm,900+N*25,9000,100,10),label:t('correct')}:{pts:-PEN,label:i<0?t('timeUp'):t('wrong')}),i===odd?500:1200)};
+  bs.forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();fin(i)}));
+  c.later(()=>fin(-1),LIM);
+});
+
+function seqQ(k){
+  const types=['ar','ar','geo','inc','alt','sq','fib','mul','inter','cube'];
+  const pool=types.slice(0,Math.min(types.length,3+k));
+  const ty=pick(k>=5?pool.slice(3):pool);
+  let T=[];
+  if(ty==='ar'){const d=rnd(2,9)*(Math.random()<.3?-1:1);const a=d<0?rnd(60,99):rnd(1,20);for(let i=0;i<6;i++)T.push(a+i*d)}
+  else if(ty==='geo'){const r=k>=5?pick([3,4]):pick([2,3]),a=rnd(1,r===4?2:4);for(let i=0;i<6;i++)T.push(a*r**i)}
+  else if(ty==='inc'){let v=rnd(1,10),d=rnd(1,4);const s=rnd(1,3);for(let i=0;i<6;i++){T.push(v);v+=d;d+=s}}
+  else if(ty==='alt'){let v=rnd(10,30);const p=rnd(3,9),m=rnd(1,p-1);for(let i=0;i<6;i++){T.push(v);v+=i%2?-m:p}}
+  else if(ty==='sq'){const o=rnd(1,5),c2=rnd(-1,2);for(let i=0;i<6;i++)T.push((i+o)**2+c2)}
+  else if(ty==='fib'){const a=rnd(1,5);T=[a,rnd(a,a+5)];while(T.length<6)T.push(T.at(-1)+T.at(-2))}
+  else if(ty==='mul'){const c2=pick([1,-1,2]);let v=rnd(c2<0?2:1,4);for(let i=0;i<6;i++){T.push(v);v=v*2+c2}}
+  else if(ty==='inter'){const a=rnd(1,20),d1=rnd(2,6),b=rnd(30,60),d2=-rnd(1,5);for(let i=0;i<3;i++){T.push(a+i*d1);T.push(b+i*d2)}}
+  else{const o=rnd(1,2);for(let i=0;i<6;i++)T.push((i+o)**3)}
+  const ans=T[5],last=T[4]-T[3];
+  const cand=shuffle([ans+1,ans-1,ans+2,ans-2,T[4]+last,ans+last,ans-last,T[4]*2,ans+10,ans-10,T[4]+T[3]]).filter(x=>x!==ans&&x>=0);
+  const opts=shuffle([ans,...[...new Set(cand)].slice(0,4)]);
+  return{shown:T.slice(0,5),ans,opts};
+}
+GAMES.seq=(st,k,c)=>{
+  const q=seqQ(k);
+  const top=`<div class="msg">${t('seqQ')}</div><div class="seqs">${q.shown.join(', ')}, <b>?</b></div>`;
+  return choose(st,c,{top,opts:q.opts,ok:q.opts.indexOf(q.ans),LIM:20000,fast:2500,slow:18000,cls:'row5'});
+};
+
+function expr(k){
+  const r=rnd;
+  if(k<3){const a=r(5,40),b=r(5,40);return{s:`${a} + ${b}`,v:a+b}}
+  if(k<6){const ty=r(0,2);if(ty===0){const a=r(3,12),b=r(3,12);return{s:`${a} × ${b}`,v:a*b}}if(ty===1){const a=r(20,99),b=r(10,60);return{s:`${a} + ${b}`,v:a+b}}const a=r(80,180),b=r(10,79);return{s:`${a} − ${b}`,v:a-b}}
+  const ty=r(0,2);if(ty===0){const a=r(11,30),b=r(3,9);return{s:`${a} × ${b}`,v:a*b}}if(ty===1){const a=r(6,15),b=r(4,9),c2=r(5,60);return{s:`${a} × ${b} + ${c2}`,v:a*b+c2}}const a=r(8,17);return{s:`${a}²`,v:a*a}
+}
+GAMES.big=(st,k,c)=>{
+  const e1=expr(k),tol=Math.max(0.05,0.4-0.035*k);let e2=null;
+  for(let i=0;i<300;i++){const e=expr(k);if(e.v!==e1.v&&Math.abs(e.v-e1.v)<=e1.v*tol){e2=e;break}}
+  if(!e2){do{e2=expr(k)}while(e2.v===e1.v)}
+  const opts=[e1.s,e2.s];
+  return choose(st,c,{top:`<div class="msg">${t('bigQ')}</div>`,opts,ok:e1.v>e2.v?0:1,LIM:6500,fast:1000,slow:5500,cls:'big2'});
+};
+
+GAMES.dots=(st,k,c)=>new Promise(done=>{
+  const N=rnd(5+k,9+Math.round(k*2.5)),flash=Math.max(1200,1500+N*40-k*60),rad=N<25?2.3:1.8;
+  const P=[];let tries=0;while(P.length<N&&tries<5000){tries++;const x=4+Math.random()*92,y=4+Math.random()*62;if(P.every(([a,b])=>Math.hypot(a-x,b-y)>rad*2.6))P.push([x,y])}
+  const n=P.length;
+  const d=Math.max(1,Math.round(n*(0.26-0.008*k)));
+  const offs=shuffle([-3*d,-2*d,-d,d,2*d,3*d]).filter(o=>n+o>0).slice(0,3);
+  const opts=[n,...offs.map(o=>n+o)].sort((a,b)=>a-b);
+  const top=`<div class="msg">${t('dotQ')}</div><svg class="dotbox" viewBox="0 0 100 70">${P.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}"/>`).join('')}</svg>`;
+  choose(st,c,{top,opts,ok:opts.indexOf(n),LIM:flash+7000,fast:flash+800,slow:flash+6000}).then(done);
+  c.later(()=>{const box=$('.dotbox',st);if(box)box.innerHTML=''},flash);
+});
+
+const nrm=cs=>{const mx=Math.min(...cs.map(p=>p[0])),my=Math.min(...cs.map(p=>p[1]));return cs.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+const skey=cs=>JSON.stringify(cs);
+const rot90=cs=>nrm(cs.map(([x,y])=>[-y,x]));
+const mirr=cs=>nrm(cs.map(([x,y])=>[-x,y]));
+const rots=cs=>{const r=[cs];for(let i=0;i<3;i++)r.push(rot90(r.at(-1)));return r};
+function shapeSvg(cs,size=10){const w=Math.max(...cs.map(p=>p[0]))+1,h=Math.max(...cs.map(p=>p[1]))+1,m=Math.max(w,h);
+  return `<svg class="shp" viewBox="${-(m-w)*size/2-2} ${-(m-h)*size/2-2} ${m*size+4} ${m*size+4}">${cs.map(([x,y])=>`<rect x="${x*size+0.6}" y="${y*size+0.6}" width="${size-1.2}" height="${size-1.2}" rx="1.5"/>`).join('')}</svg>`}
+GAMES.rot=(st,k,c)=>{
+  const nc=k<3?4:k<6?5:k<8?6:7;let s,R,M;
+  for(let tr=0;tr<500;tr++){
+    let cs=[[0,0]];while(cs.length<nc){const[x,y]=pick(cs),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]);if(!cs.some(p=>p[0]===x+dx&&p[1]===y+dy))cs.push([x+dx,y+dy])}
+    s=nrm(cs);R=rots(s);M=rots(mirr(s));
+    const rk=new Set(R.map(skey)),mk=[...new Set(M.map(skey))];
+    if(mk.some(x=>rk.has(x))||mk.length<3)continue;
+    M=mk.map(x=>JSON.parse(x));break;
+  }
+  const r=rnd(1,3);
+  const shown=k>=4?R[rnd(0,3)]:s;
+  const correct=R[(R.indexOf(shown)+r)%4]||R[r];
+  const opts=shuffle([correct,...shuffle(M).slice(0,3)]);
+  const top=`<div class="msg" style="font-size:18px">${t('rotQ')}</div><div class="shpbox">${shapeSvg(shown)}</div>`;
+  return choose(st,c,{top,opts:opts.map(o=>shapeSvg(o)),ok:opts.indexOf(correct),LIM:15000,fast:2500,slow:13000,cls:'shapes'});
+};
+
+GAMES.path=(st,k,c)=>new Promise(done=>{
+  const n=k<4?4:k<8?5:6,L=[3,4,5,5,6,7,8,9,10,11][k];
+  let P=null;
+  for(let tr=0;tr<200&&!P;tr++){const p=[rnd(0,n*n-1)];while(p.length<L){const i=p.at(-1),x=i%n,y=Math.floor(i/n);
+      const nb=[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(([a,b])=>a>=0&&b>=0&&a<n&&b<n).map(([a,b])=>b*n+a).filter(j=>!p.includes(j));
+      if(!nb.length)break;p.push(pick(nb))}if(p.length===L)P=p}
+  st.innerHTML=`<div class="msg">${t('pathW')}</div><div class="grid pgrid" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({length:n*n},(_,i)=>`<div class="cell" data-i="${i}"></div>`).join('')}</div>`;
+  const cells=[...st.querySelectorAll('.cell')],msg=$('.msg',st),gr=$('.pgrid',st);
+  const step=Math.max(260,480-k*20);
+  (async()=>{
+    await c.wait(500);
+    for(let j=0;j<L;j++){cells[P[j]].classList.add(j===0?'st':'on');await c.wait(step)}
+    await c.wait(400);cells.forEach(x=>x.classList.remove('on','st'));
+    msg.textContent=t('pathD');
+    const LIM=L*1500+4000;timebar(st,LIM,c);
+    let pos=0,over=false,drawing=false;const t0=now();
+    const fin=r=>{if(over)return;over=true;c.later(()=>done(r),r.pts<0?1200:450)};
+    const proc=i=>{if(over||i==null||isNaN(i))return;if(P.slice(0,pos).includes(i))return;
+      if(i===P[pos]){cells[i].classList.add(pos===0?'st':'on');pos++;
+        if(pos===L){msg.textContent=t('correct');fin({pts:speedPts(now()-t0,L*250,L*1000+2000,Math.min(110,50+6*L),10),label:t('correct')})}}
+      else{cells[i].classList.add('bad');P.slice(pos).forEach(j=>cells[j].classList.add('hint'));msg.textContent=t('wrong');fin({pts:-PEN,label:t('wrong')})}};
+    const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('cell')&&gr.contains(el)?+el.dataset.i:null};
+    gr.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;try{gr.releasePointerCapture(e.pointerId)}catch(_){}proc(at(e))});
+    gr.addEventListener('pointermove',e=>{if(drawing)proc(at(e))});
+    addEventListener('pointerup',()=>drawing=false);
+    c.later(()=>{msg.textContent=t('timeUp');fin({pts:-PEN,label:t('timeUp')})},LIM);
+  })();
+});
+
+GAMES.dual=(st,k,c)=>new Promise(done=>{
+  const n=k<5?4:5,NS=k>=6?3:2,NB=k>=6?3:2,PART=NS+NB,HP=Math.round(PEN/2);
+  st.innerHTML=`<div class="dq"><div class="msg" style="font-size:18px">${t('dualQ')}</div><div class="dsum"></div><div class="opts"><button class="opt" data-a="1">✓ ${t('yes')}</button><button class="opt" data-a="0">✗ ${t('no')}</button></div></div>
+  <div class="field dfield" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${'<i></i>'.repeat(n*n)}</div><p class="hint2">${t('dualH')} · 1 = ${t('yes')}, 2 = ${t('no')}</p>`;
+  const sum=$('.dsum',st),btns=[...st.querySelectorAll('.dq .opt')],balls=[...st.querySelectorAll('.dfield i')];
+  let total=0,good=0,sumsDone=0,ballsDone=0,cur=null,over=false;
+  const check=()=>{if(!over&&sumsDone===NS&&ballsDone===NB){over=true;c.onkey=null;c.later(()=>done({pts:total,label:`${good}/${PART}`}),500)}};
+  const flash=(el,ok)=>{el.classList.add(ok?'ok':'bad');c.later(()=>el.classList.remove('ok','bad'),350)};
+  const newSum=()=>{
+    if(sumsDone>=NS){sum.textContent='✓';btns.forEach(b=>b.disabled=true);return}
+    const a=rnd(3,k<4?20:60),b=rnd(3,k<4?20:40),truth=Math.random()<.5;const shown=truth?a+b:a+b+pick([1,-1,2,-2,10,-10]);
+    sum.textContent=`${a} + ${b} = ${shown}`;const id=sumsDone;cur={truth,t0:now(),id};
+    c.later(()=>{if(cur&&cur.id===id&&sumsDone===id){total-=HP;sumsDone++;flash(sum,false);cur=null;newSum();check()}},6000);
+  };
+  const answer=v=>{if(!cur)return;const ok=(v===1)===cur.truth;const tm=now()-cur.t0;
+    if(ok){total+=Math.round(speedPts(tm,1200,5500,100,10)/PART);good++}else total-=HP;
+    flash(btns[v===1?0:1],ok);sumsDone++;cur=null;newSum();check()};
+  btns.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();answer(+b.dataset.a)}));
+  c.onkey=e=>{if(e.key==='1'||e.key==='ArrowLeft')answer(1);else if(e.key==='2'||e.key==='ArrowRight')answer(0)};
+  const win=Math.max(1000,1500-k*40);let lit=-1,lt0=0;
+  const times=[];let tt=rnd(900,2000);for(let i=0;i<NB;i++){times.push(tt);tt+=rnd(1600,3200)}
+  times.forEach((tm,i)=>c.later(()=>{lit=rnd(0,n*n-1);balls[lit].className='bl';lt0=now();const me=lit;
+    c.later(()=>{if(lit===me){balls[me].className='';lit=-1;total-=HP;ballsDone++;check()}},win)},tm));
+  st.querySelector('.dfield').addEventListener('pointerdown',e=>{e.preventDefault();const i=balls.indexOf(e.target);if(i<0)return;
+    if(i===lit){balls[i].className='';total+=Math.round(speedPts(now()-lt0,300,win,100,10)/PART);good++;lit=-1;ballsDone++;check()}
+    else{total-=HP;balls[i].className='bad';c.later(()=>{if(balls[i].className==='bad')balls[i].className=''},300)}});
+  newSum();
+});
+
+/* ---------- Screens ---------- */
+const render={};
+render.menu=()=>{
+  screen='menu';kill();document.documentElement.lang=S.lang;document.title=t('title');
+  const tile=(g,cls='')=>{const r=S.res[rk(g)];return `<button class="tile ${cls}" data-g="${g}"><span class="ic" style="background:${g==='mix'?'#14162b':COL[g]}">${ICON[g]}</span><span><h3>${gname(g)}</h3><p>${gdesc(g)}</p><span class="best">${r?t('best')+': '+r.best:t('none')}</span></span></button>`};
+  app.innerHTML=`<header class="hero"><div class="wrap">
+  <svg class="deco" viewBox="0 0 400 300" aria-hidden="true"><circle cx="300" cy="120" r="90" fill="none" stroke="#ffc83d" stroke-width="14"/><circle cx="300" cy="120" r="50" fill="none" stroke="#ff4f5e" stroke-width="14"/><circle cx="300" cy="120" r="16" fill="#ffc83d"/><g fill="#fff" opacity=".22"><rect x="120" y="190" width="40" height="40" rx="9"/><rect x="168" y="190" width="40" height="40" rx="9"/><rect x="120" y="238" width="40" height="40" rx="9"/></g><rect x="168" y="238" width="40" height="40" rx="9" fill="#ffc83d"/><text x="150" y="110" font-family="Fredoka,sans-serif" font-size="64" font-weight="700" fill="#fff" opacity=".22">7+5</text></svg>
+  <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
+  <h1>${t('title')}</h1><p>${t('tag')}</p><span class="rules">${t('rules')}</span>
+  <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div><p class="credit">Prompted by Johan · made by Claude</p></div></header>
+  <main class="wrap"><div class="menu">${IDS.map(g=>tile(g)).join('')}${tile('mix','mix')}
+  <button class="tile res" data-g="res"><span class="ic" style="background:var(--blue)">${ICON.res}</span><span><h3>${t('results')}</h3><p>${t('resultsD')}</p></span></button></div>
+  <p class="foot">${cloud?t('synced'):t('saved')}</p></main>`;
+  app.querySelectorAll('.flag').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveLocal();render.menu()});
+  app.querySelectorAll('.diff button').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;saveLocal();render.menu()});
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>b.dataset.g==='res'?render.results():play(b.dataset.g));
+  scrollTo(0,0);
+};
+
+function shell(g){
+  app.innerHTML=`<div class="bar"><button class="x" aria-label="${t('menu')}">✕</button><span class="nm"></span><span class="ct"></span><span class="sc">0</span></div><div class="dots">${'<i></i>'.repeat(SETS)}</div><div class="stage"></div>`;
+  $('.x').onclick=()=>render.menu();
+  return {st:$('.stage'),nm:$('.nm'),ct:$('.ct'),sc:$('.sc'),dots:[...app.querySelectorAll('.dots i')]};
+}
+function setColor(g){app.style.setProperty('--gc',COL[g])}
+function popPts(r){const d=document.createElement('div');d.className='pts';d.style.color=r.pts<0?'var(--coral)':'var(--good)';d.innerHTML=`${r.pts>0?'+':r.pts<0?'−':''}${Math.abs(r.pts)}<small>${esc(r.label)}</small>`;document.body.append(d);setTimeout(()=>d.remove(),950)}
+
+async function play(mode){
+  screen='play';const c=newCtx();c.mode=mode;
+  const rounds=[];
+  if(mode==='mix'){while(rounds.length<SETS){const g=pick(IDS);if(g!==rounds.at(-1))rounds.push(g)}}
+  else for(let i=0;i<SETS;i++)rounds.push(mode);
+  setColor(mode==='mix'?rounds[0]:mode);
+  const ui=shell(mode);
+  ui.nm.textContent=gname(mode);ui.ct.textContent=t(mode==='mix'?'round':'set',1,SETS);
+  const g0=mode==='mix'?'mix':mode;
+  ui.st.innerHTML=`<div class="intro"><div class="ic" style="background:${mode==='mix'?'#14162b':COL[mode]}">${ICON[g0]}</div><h2>${gname(mode)}</h2><p><b>${t('diff')}: ${t('d_'+S.diff)}</b></p><p>${gdesc(mode)}</p>${mode==='aim'?`<p class="lvl"><b>${t('level',aimLevel()+1)}</b> · ${t('lvlD')}</p>`:''}<p><b>${t('rules')}</b></p><button class="btn">${t('start')}</button></div>`;
+  await new Promise(r=>{$('.btn',ui.st).onclick=r;c.onkey=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r()}}});
+  if(c.dead)return;c.onkey=null;
+  let total=0;const per=[];
+  for(let i=0;i<SETS;i++){
+    const g=rounds[i];setColor(g);
+    ui.ct.textContent=t(mode==='mix'?'round':'set',i+1,SETS);
+    ui.dots.forEach((d,j)=>d.className=j<i?(per[j].pts<0?'n':'d'):j===i?'c':'');
+    if(mode==='mix'){ui.nm.textContent=gname(g);
+      ui.st.innerHTML=`<div class="next"><div class="lab">${t('next')}</div><h2>${gname(g)}</h2><p>${gdesc(g)}</p></div>`;
+      await c.wait(2200);}
+    ui.st.innerHTML='';
+    const r=await GAMES[g](ui.st,kOf(i),c);
+    if(c.dead)return;c.stop?.();c.stop=null;c.onkey=null;
+    total+=r.pts;per.push({g,pts:r.pts});ui.sc.textContent=total;popPts(r);
+    await c.wait(950);
+  }
+  finish(mode,total,per);
+}
+
+function finish(mode,total,per){
+  screen='end';kill();
+  const key=rk(mode);const prev=S.res[key];const nb=!prev||total>prev.best;
+  S.res[key]={best:prev?Math.max(prev.best,total):total,plays:(prev?.plays||0)+1,last:total,at:Date.now()};
+  S.hist.unshift({t:Date.now(),m:mode,s:total,d:S.diff});S.hist=S.hist.slice(0,60);
+  save();
+  setColor(mode);
+  const mx=Math.max(100,...per.map(p=>Math.abs(p.pts)));
+  app.innerHTML=`<div class="bar"><button class="x" aria-label="${t('menu')}">✕</button><span class="nm">${gname(mode)} · ${t('d_'+S.diff)}</span></div>
+  <div class="end"><div class="score"><div>${t('total')}</div><div class="big">${total}</div>${nb?`<span class="nb">${t('newBest')}</span>`:`<div>${t('best')}: ${S.res[key].best}</div>`}</div>
+  <h3 style="margin-top:22px">${t('perSet')}</h3>
+  <div class="rows">${per.map((p,i)=>`<div class="row"><span>${i+1}. ${mode==='mix'?gname(p.g):''}</span><span class="tr"><i style="width:${Math.abs(p.pts)/mx*100}%;background:${p.pts<0?'var(--coral)':COL[p.g]}"></i></span><span class="v" style="color:${p.pts<0?'var(--coral)':'inherit'}">${p.pts}</span></div>`).join('')}</div>
+  <div class="acts"><button class="btn" id="again">${t('again')}</button><button class="btn alt" id="menu">${t('menu')}</button></div></div>`;
+  $('.x').onclick=$('#menu').onclick=()=>render.menu();
+  $('#again').onclick=()=>play(mode);
+  scrollTo(0,0);
+}
+
+render.results=()=>{
+  screen='results';kill();app.style.setProperty('--gc','var(--blue)');
+  const all=[...IDS,'mix'];
+  app.innerHTML=`<div class="bar"><button class="x" aria-label="${t('menu')}">✕</button><span class="nm">${t('results')}</span></div>
+  <main class="wrap res"><h2>${t('best')} · ${t('d_'+S.diff)}</h2><div class="rg">${all.map(g=>{const r=S.res[rk(g)];return `<div class="rc" style="--gc:${COL[g]}"><h3>${gname(g)}</h3>${r?`<div class="big">${r.best}</div><p>${t('plays',r.plays)} · ${t('last',r.last)}</p>`:`<p style="margin-top:8px">${t('none')}</p>`}</div>`}).join('')}</div>
+  <h2>${t('recent')}</h2>${S.hist.length?`<table class="hist">${S.hist.slice(0,20).map(h=>`<tr><td>${esc(fmtDate(h.t))}</td><td>${esc(gname(GN[h.m]||h.m==='mix'?h.m:'mix'))} · ${t('d_'+(['easy','normal','hard'].includes(h.d)?h.d:'normal'))}</td><td style="color:${h.s<0?'var(--coral)':'inherit'}">${Number(h.s)|0}</td></tr>`).join('')}</table>`:`<p class="empty">${t('noHist')}</p>`}
+  <p class="foot">${cloud?t('synced'):t('saved')}</p></main>`;
+  $('.x').onclick=()=>render.menu();
+  scrollTo(0,0);
+};
+
+render.menu();
+initCloud();
+}
+</script>
+</body>
+</html>
