@@ -173,7 +173,7 @@ function menu(){
   <h1>🎯 ${t('title')}</h1><p>${t('sub')}</p>
   <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div>
   <div class="diff" role="group" aria-label="${t('ctl')}"><span>${t('ctl')}</span>${['tilt','turn'].map(d=>`<button data-c="${d}" aria-pressed="${S.ctl===d}">${t('c_'+d)}</button>`).join('')}</div>
-  <p class="credit">Prompted by Johan · made by Claude</p><a class="back" href="../">${t('back')}</a></div></header>
+  <p class="credit">Prompted by Johan · made by Claude · v1.4</p><a class="back" href="../">${t('back')}</a></div></header>
   <main class="wrap">
   <button class="go" id="go">${t('start')} ▶</button>
   <div class="card" style="margin-top:16px"><div class="stats">
@@ -371,7 +371,7 @@ function finish(){
   save();
   const v=total>=90?'v1':total>=70?'v2':total>=40?'v3':'v4';
   app.innerHTML=`<header class="hero"><div class="wrap"><h1>${t('results')}</h1><p class="big" style="font-size:44px;margin-top:8px">${fmt(total)} <span style="font-size:20px;opacity:.8">/ 109</span></p>
-   ${isBest?`<p style="font-weight:800">⭐ ${t('newBest')}</p>`:''}<p class="verdict">${t(v)}</p><p class="credit">Prompted by Johan · made by Claude</p></div></header>
+   ${isBest?`<p style="font-weight:800">⭐ ${t('newBest')}</p>`:''}<p class="verdict">${t(v)}</p><p class="credit">Prompted by Johan · made by Claude · v1.4</p></div></header>
   <main class="wrap">
    <div class="card"><div class="stats">
     <div class="stat"><b>${fmt(total/10)}</b><span>${t('avg')}</span></div>
