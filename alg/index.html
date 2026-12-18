@@ -70,7 +70,7 @@ canvas.bars{width:100%;height:170px;display:block}
 </div>
 <script>
 'use strict';
-const VERSION='v1.4';
+const VERSION='v1.5';
 const L={
 sv:{title:'Älgjakt',sub:'En älg springer förbi på okänt avstånd. Följ med i kikarsiktet, håll rätt förhåll och skjut. Kulan är en .308 Win på 12 g – den behöver tid att nå fram.',
  how:'Så jagar du',h1:'Håll telefonen bekvämt. Luta (eller vrid) för att svänga med geväret.',h2:'Avståndet till älgen visas överst. Pilen visar var älgen är.',h3:'Sikta framför älgen så att kulan och älgen möts. Tryck på skärmen för att skjuta – ett skott per älg.',h4:'Träff i hjärta/lungor ger 5 eller 4 poäng. Annan träff i kroppen är ett skadskott (1 poäng). 10 älgar per jakt, och de blir snabbare och längre bort.',
@@ -84,7 +84,7 @@ sv:{title:'Älgjakt',sub:'En älg springer förbi på okänt avstånd. Följ med
  colN:'Älg',colD:'Avst.',colV:'Fart',colNeed:'Behövs',colYou:'Du',colPts:'Poäng',kmh:'km/h',m:'m',cm:'cm',s:'s',
  v1:'Mästerjägare! Du läser älgen perfekt.',v2:'Bra jakt – köttet är i frysen.',v3:'Du träffar, men förhållet behöver tränas.',v4:'Älgarna klarade sig. Träna förhållet och försök igen.',
  tipBehind:'Tips: Du skjuter oftast bakom älgen. Håll längre förhåll och fortsätt svänga när du trycker.',tipAhead:'Tips: Du skjuter oftast framför älgen. Minska förhållet något.',tipOk:'Tips: Bra förhåll! Fortsätt svänga med även efter skottet.',
- steady:'← Stadig hand',legend:'Vit ring = hårkorset när du tryckte av · gul = träffen · blek älg = där älgen var vid skottet',newBest:'Nytt rekord!',shown:'Visa träffzon',yes:'Ja',no:'Nej',weight:'Gevärets tröghet',zoomL:'Förstoring',w_low:'Lätt',w_mid:'Normal',w_high:'Tung'},
+ steady:'← Stadig hand',legend:'Vit ring = där på älgen du siktade när du tryckte av · gul = träffen. Avståndet mellan dem = hur långt älgen sprang medan kulan flög.',newBest:'Nytt rekord!',shown:'Visa träffzon',yes:'Ja',no:'Nej',weight:'Gevärets tröghet',zoomL:'Förstoring',w_low:'Lätt',w_mid:'Normal',w_high:'Tung'},
 fi:{title:'Hirvijahti',sub:'Hirvi juoksee ohi tuntemattomalla etäisyydellä. Seuraa kiikaritähtäimellä, pidä oikea ennakko ja ammu. Luoti on 12 g:n .308 Win – sillä kestää hetki ehtiä perille.',
  how:'Näin metsästät',h1:'Pidä puhelinta mukavasti. Kallista (tai käännä) heilauttaaksesi kivääriä.',h2:'Etäisyys hirveen näkyy ylhäällä. Nuoli näyttää, missä hirvi on.',h3:'Tähtää hirven eteen niin, että luoti ja hirvi kohtaavat. Napauta ampuaksesi – yksi laukaus per hirvi.',h4:'Osuma sydän/keuhkoalueelle antaa 5 tai 4 pistettä. Muu osuma vartaloon on haavakko (1 piste). 10 hirveä per jahti, ja ne nopeutuvat ja etääntyvät.',
  diff:'Vaikeus',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',ctl:'Ohjaus',c_tilt:'Kallista',c_turn:'Käännä',start:'Aloita jahti',level:'Taso',plays:'Jahdit',best:'Paras jahti',
@@ -97,7 +97,7 @@ fi:{title:'Hirvijahti',sub:'Hirvi juoksee ohi tuntemattomalla etäisyydellä. Se
  colN:'Hirvi',colD:'Etäis.',colV:'Nopeus',colNeed:'Tarve',colYou:'Sinä',colPts:'Pist.',kmh:'km/h',m:'m',cm:'cm',s:'s',
  v1:'Mestarimetsästäjä! Luet hirveä täydellisesti.',v2:'Hyvä jahti – liha on pakastimessa.',v3:'Osut, mutta ennakkoa pitää harjoitella.',v4:'Hirvet selvisivät. Harjoittele ennakkoa ja yritä uudelleen.',
  tipBehind:'Vinkki: Ammut yleensä hirven taakse. Pidä enemmän ennakkoa ja jatka heilautusta laukauksen aikana.',tipAhead:'Vinkki: Ammut yleensä hirven eteen. Vähennä ennakkoa hieman.',tipOk:'Vinkki: Hyvä ennakko! Jatka heilautusta myös laukauksen jälkeen.',
- steady:'← Vakaa käsi',legend:'Valkoinen rengas = tähtäin laukaisuhetkellä · keltainen = osuma · haalea hirvi = hirven paikka laukaisuhetkellä',newBest:'Uusi ennätys!',shown:'Näytä osuma-alue',yes:'Kyllä',no:'Ei',weight:'Kiväärin hitaus',zoomL:'Suurennos',w_low:'Kevyt',w_mid:'Normaali',w_high:'Raskas'},
+ steady:'← Vakaa käsi',legend:'Valkoinen rengas = kohta hirvessä, johon tähtäsit laukaistessa · keltainen = osuma. Väli = matka, jonka hirvi juoksi luodin lentäessä.',newBest:'Uusi ennätys!',shown:'Näytä osuma-alue',yes:'Kyllä',no:'Ei',weight:'Kiväärin hitaus',zoomL:'Suurennos',w_low:'Kevyt',w_mid:'Normaali',w_high:'Raskas'},
 en:{title:'Moose Hunt',sub:'A moose runs past at an unknown distance. Track it in the riflescope, hold the right lead and shoot. The bullet is a 12 g .308 Win – it needs time to get there.',
  how:'How to hunt',h1:'Hold the phone comfortably. Tilt (or turn) to swing the rifle.',h2:'The distance to the moose is shown at the top. The arrow shows where the moose is.',h3:'Aim ahead of the moose so the bullet and the moose meet. Tap the screen to shoot – one shot per moose.',h4:'A heart/lung hit gives 5 or 4 points. Any other body hit is a wounding shot (1 point). 10 moose per hunt, and they get faster and farther away.',
  diff:'Difficulty',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',ctl:'Control',c_tilt:'Tilt',c_turn:'Turn',start:'Start the hunt',level:'Level',plays:'Hunts',best:'Best hunt',
@@ -110,7 +110,7 @@ en:{title:'Moose Hunt',sub:'A moose runs past at an unknown distance. Track it i
  colN:'Moose',colD:'Dist.',colV:'Speed',colNeed:'Need',colYou:'You',colPts:'Pts',kmh:'km/h',m:'m',cm:'cm',s:'s',
  v1:'Master hunter! You read the moose perfectly.',v2:'Good hunt – the meat is in the freezer.',v3:'You hit, but your lead needs practice.',v4:'The moose got away. Practise your lead and try again.',
  tipBehind:'Tip: You usually shoot behind the moose. Hold more lead and keep swinging as you tap.',tipAhead:'Tip: You usually shoot in front of the moose. Hold a little less lead.',tipOk:'Tip: Good lead! Keep swinging after the shot too.',
- steady:'← Steady Hand',legend:'White ring = crosshair when you fired · yellow = the hit · faint moose = where it was when you fired',newBest:'New record!',shown:'Show vital zone',yes:'Yes',no:'No',weight:'Rifle weight',zoomL:'Magnification',w_low:'Light',w_mid:'Normal',w_high:'Heavy'},
+ steady:'← Steady Hand',legend:'White ring = the spot on the moose you aimed at when you fired · yellow = the hit. The gap = how far the moose ran while the bullet flew.',newBest:'New record!',shown:'Show vital zone',yes:'Yes',no:'No',weight:'Rifle weight',zoomL:'Magnification',w_low:'Light',w_mid:'Normal',w_high:'Heavy'},
 de:{title:'Elchjagd',sub:'Ein Elch läuft in unbekannter Entfernung vorbei. Folge ihm im Zielfernrohr, halte richtig vor und schieß. Das Geschoss ist eine .308 Win mit 12 g – es braucht Zeit bis zum Ziel.',
  how:'So wird gejagt',h1:'Halte das Handy bequem. Neige (oder dreh) es, um mit dem Gewehr mitzuschwingen.',h2:'Die Entfernung zum Elch steht oben. Der Pfeil zeigt, wo der Elch ist.',h3:'Ziele vor den Elch, damit Geschoss und Elch sich treffen. Tippe zum Schießen – ein Schuss pro Elch.',h4:'Ein Herz-/Lungentreffer gibt 5 oder 4 Punkte. Jeder andere Körpertreffer ist ein Krankschuss (1 Punkt). 10 Elche pro Jagd, sie werden schneller und weiter entfernt.',
  diff:'Schwierigkeit',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',ctl:'Steuerung',c_tilt:'Neigen',c_turn:'Drehen',start:'Jagd starten',level:'Stufe',plays:'Jagden',best:'Beste Jagd',
@@ -123,7 +123,7 @@ de:{title:'Elchjagd',sub:'Ein Elch läuft in unbekannter Entfernung vorbei. Folg
  colN:'Elch',colD:'Entf.',colV:'Tempo',colNeed:'Nötig',colYou:'Du',colPts:'Pkt.',kmh:'km/h',m:'m',cm:'cm',s:'s',
  v1:'Meisterjäger! Du liest den Elch perfekt.',v2:'Gute Jagd – das Fleisch ist in der Truhe.',v3:'Du triffst, aber der Vorhalt braucht Übung.',v4:'Die Elche sind entkommen. Übe den Vorhalt und versuch es nochmal.',
  tipBehind:'Tipp: Du schießt meist hinter den Elch. Halte mehr vor und schwing beim Tippen weiter mit.',tipAhead:'Tipp: Du schießt meist vor den Elch. Halte etwas weniger vor.',tipOk:'Tipp: Guter Vorhalt! Schwing auch nach dem Schuss weiter mit.',
- steady:'← Ruhige Hand',legend:'Weißer Ring = Fadenkreuz beim Abdrücken · gelb = Treffer · blasser Elch = wo er beim Schuss war',newBest:'Neuer Rekord!',shown:'Trefferzone zeigen',yes:'Ja',no:'Nein',weight:'Gewehrträgheit',zoomL:'Vergrößerung',w_low:'Leicht',w_mid:'Normal',w_high:'Schwer'}
+ steady:'← Ruhige Hand',legend:'Weißer Ring = die Stelle am Elch, auf die du beim Schuss gezielt hast · gelb = Treffer. Der Abstand = wie weit der Elch lief, während das Geschoss flog.',newBest:'Neuer Rekord!',shown:'Trefferzone zeigen',yes:'Ja',no:'Nein',weight:'Gewehrträgheit',zoomL:'Vergrößerung',w_low:'Leicht',w_mid:'Normal',w_high:'Schwer'}
 };
 const LANGS=[['sv','Svenska'],['fi','Suomi'],['en','English'],['de','Österreich']];
 const FLAG={
@@ -309,7 +309,7 @@ function trigger(){
   let pts=0,zone='z0';
   if(dv<=.18){pts=5;zone='z5'}else if(dv<=.32){pts=4;zone='z4'}else if(inBody(u,hb)){pts=1;zone='z1'}
   const need=m.v*tof,held=((xb-mooseX(m,now))*m.dir)-vital.u;
-  const res={d:m.d,kmh:m.kmh,pts,zone,need,held,err:held-need,dh:dh2,tof,u,hb};
+  const res={d:m.d,kmh:m.kmh,pts,zone,need,held,err:held-need,dh:dh2,tof,u,hb,ua:held+vital.u,ha:hb-dh};
   G.res.push(res);G.n++;G.phase='show';
   G.flash={res,until:now+4200,m:{...m},tImp,tShot:now,a};
   const err=res.err;
@@ -391,14 +391,14 @@ function draw(now){
   const m=F?F.m:G.moose;
   if(m&&(G.phase==='run'||F)){
     const tm=F?F.tImp:now,x=mooseX(m,tm);
-    if(F){ // faint moose where it was when the trigger was pulled
-      const x0=mooseX(m,F.tShot);ctx.save();ctx.globalAlpha=.3;drawMoose(m,x0,a,x0/1.2*Math.PI,false);ctx.restore()}
     drawMoose(m,x,a,x/1.2*Math.PI,S.ring||!!F);
     if(F){ // bullet hole where it hit the path, at the moment of impact
       const r=F.res,P=pt(m,x,r.u,r.hb,a);
-      // crosshair point at the trigger pull (white ring) -> where the bullet hit (yellow)
-      ctx.setLineDash([6,5]);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2,H/2);ctx.lineTo(P[0],P[1]);ctx.stroke();ctx.setLineDash([]);
-      ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(W/2,H/2,Math.max(9,PPD*.1),0,7);ctx.stroke();
+      // white ring = the spot on the moose the crosshair was on when you fired (it moves with the moose);
+      // the bullet lands behind it by how far the moose ran while the bullet flew
+      const Q=pt(m,x,r.ua,r.ha,a);
+      ctx.setLineDash([6,5]);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Q[0],Q[1]);ctx.lineTo(P[0],P[1]);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(Q[0],Q[1],Math.max(9,PPD*.1),0,7);ctx.stroke();
       ctx.fillStyle='#ffc83d';ctx.strokeStyle='#14162b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P[0],P[1],Math.max(5,PPD*.06),0,7);ctx.fill();ctx.stroke();
     }
   }
