@@ -70,7 +70,7 @@ canvas.bars{width:100%;height:170px;display:block}
 </div>
 <script>
 'use strict';
-const VERSION='v1.2';
+const VERSION='v1.3';
 const L={
 sv:{title:'Älgjakt',sub:'En älg springer förbi på okänt avstånd. Följ med i kikarsiktet, håll rätt förhåll och skjut. Kulan är en .308 Win på 12 g – den behöver tid att nå fram.',
  how:'Så jagar du',h1:'Håll telefonen bekvämt. Luta (eller vrid) för att svänga med geväret.',h2:'Avståndet till älgen visas överst. Pilen visar var älgen är.',h3:'Sikta framför älgen så att kulan och älgen möts. Tryck på skärmen för att skjuta – ett skott per älg.',h4:'Träff i hjärta/lungor ger 5 eller 4 poäng. Annan träff i kroppen är ett skadskott (1 poäng). 10 älgar per jakt, och de blir snabbare och längre bort.',
@@ -234,7 +234,8 @@ let W=0,H=0,DPR=1,PPD=20,SR=100;
 function resize(){ZOOM=+S.zoom||6;DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
   SR=Math.min(W,H)*.47; PPD=Math.min(W,H)/18*ZOOM}
 addEventListener('resize',resize);
-let G=null,raf=0;const mouse={x:0,y:0,has:false};
+let G=null,raf=0;const mouse={tx:0,ty:0,lx:null,ly:null,has:false};
+const MSENS=.01; // degrees per mouse pixel (the scope magnifies, so keep it gentle)
 async function start(){
   await askSensors();lockAwake();resize();
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
@@ -256,7 +257,7 @@ function nextMoose(){
   $('hShot').textContent=`${t('moose')} ${G.n+1}/10`;$('hScore').textContent=G.res.reduce((s,r)=>s+r.pts,0);
   $('hDist').textContent='';$('hMsg').textContent=t('ready');
 }
-function aimRaw(){return useMouse?{yaw:G.mx.yaw,pitch:G.mx.pitch}:{yaw:view.yaw,pitch:view.pitch}}
+function aimRaw(){return useMouse?{yaw:G.mx.yawOut??G.mx.yaw,pitch:G.mx.pitchOut??G.mx.pitch}:{yaw:view.yaw,pitch:view.pitch}}
 function aimNow(){const a=aimRaw();return{yaw:a.yaw-G.ref.yaw,pitch:a.pitch-G.ref.pitch}}
 // a rifle is heavy: smooth the phone's light, jittery movement so the scope moves with some inertia
 function aim(){return G.sm||aimNow()}
@@ -265,10 +266,10 @@ function smooth(dt){const a=aimNow();if(!G.sm){G.sm=a;return}
 const STEADY={low:.06,mid:.13,high:.22};
 const mooseX=(m,now)=>m.x0+m.dir*m.v*Math.max(0,(now-m.t0)/1000);
 function mouseStep(dt){
-  const m=G.mx,gx=(mouse.x-W/2)/W*30,gy=-(mouse.y-H/2)/H*16;
-  const kk=1-Math.exp(-dt*7);m.vy+=(gx-m.yaw)*kk*.8;m.vp+=(gy-m.pitch)*kk*.8;m.vy*=.8;m.vp*=.8;
-  const s=performance.now()/1000,tr=.012+.004*G.lvl;
-  m.yaw+=m.vy+(Math.sin(s*7.3)+Math.sin(s*3.1)*.6)*tr;m.pitch+=m.vp+(Math.cos(s*6.1)+Math.sin(s*2.3)*.6)*tr;
+  // the rifle follows the mouse smoothly (no overshoot), plus a slow, gentle breathing sway
+  const m=G.mx,k=1-Math.exp(-dt/.09),s=performance.now()/1000,sw=.015+.003*G.lvl;
+  m.yaw+=(mouse.tx-m.yaw)*k;m.pitch+=(mouse.ty-m.pitch)*k;
+  m.yawOut=m.yaw+Math.sin(s*.9)*sw;m.pitchOut=m.pitch+Math.sin(s*1.3+1)*sw*.8;
 }
 let lastT=0;
 function loop(now){
@@ -420,13 +421,26 @@ function draw(now){
 /* ---------- input ---------- */
 const play=$('play');
 play.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
-  if(useMouse){mouse.x=e.clientX;mouse.y=e.clientY;mouse.has=true;if(e.pointerType==='mouse')trigger();return}trigger()});
-play.addEventListener('pointermove',e=>{if(useMouse){mouse.x=e.clientX;mouse.y=e.clientY;mouse.has=true}});
+  if(useMouse){mouse.lx=e.clientX;mouse.ly=e.clientY;mouse.has=true;
+    if(e.pointerType==='mouse'){
+      // first click captures the mouse so it can't run off the screen edge; later clicks shoot
+      if(!document.pointerLockElement&&play.requestPointerLock){try{const r=play.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}return}
+      trigger()}
+    return}
+  trigger()});
+play.addEventListener('pointermove',e=>{if(!useMouse)return;
+  let dx,dy;
+  if(document.pointerLockElement===play){dx=e.movementX||0;dy=e.movementY||0}
+  else{if(mouse.lx==null){mouse.lx=e.clientX;mouse.ly=e.clientY}dx=e.clientX-mouse.lx;dy=e.clientY-mouse.ly;mouse.lx=e.clientX;mouse.ly=e.clientY}
+  // ignore the odd huge jump some browsers send when the pointer is captured
+  if(Math.abs(dx)>200||Math.abs(dy)>200)return;
+  const gain=e.pointerType==='touch'?2:1;
+  mouse.tx+=dx*MSENS*gain;mouse.ty-=dy*MSENS*gain;mouse.has=true});
 $('fireBtn').addEventListener('pointerdown',e=>{e.stopPropagation();trigger()});
 addEventListener('keydown',e=>{if(G&&(e.code==='Space'||e.key===' ')){e.preventDefault();trigger()}else if(G&&e.key==='Escape')quit()});
 $('quitBtn').onclick=quit;
 function quit(){stop();menu()}
-function stop(){cancelAnimationFrame(raf);G=null;$('play').classList.remove('on');try{wake&&wake.release()}catch(e){};wake=null}
+function stop(){try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}cancelAnimationFrame(raf);G=null;$('play').classList.remove('on');try{wake&&wake.release()}catch(e){};wake=null}
 
 /* ---------- results ---------- */
 function finish(){
