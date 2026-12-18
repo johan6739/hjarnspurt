@@ -170,6 +170,7 @@ kbd{font:700 14px Nunito,sans-serif;background:rgba(255,255,255,.25);border-radi
 {
 const $=(s,r=document)=>r.querySelector(s);
 const app=$('#app');
+const VERSION='1.8';
 const PEN=50,SETS=10,KEY='hjarnspurt.v1';
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -745,7 +746,7 @@ render.menu=()=>{
   <svg class="deco" viewBox="0 0 400 300" aria-hidden="true"><circle cx="300" cy="120" r="90" fill="none" stroke="#ffc83d" stroke-width="14"/><circle cx="300" cy="120" r="50" fill="none" stroke="#ff4f5e" stroke-width="14"/><circle cx="300" cy="120" r="16" fill="#ffc83d"/><g fill="#fff" opacity=".22"><rect x="120" y="190" width="40" height="40" rx="9"/><rect x="168" y="190" width="40" height="40" rx="9"/><rect x="120" y="238" width="40" height="40" rx="9"/></g><rect x="168" y="238" width="40" height="40" rx="9" fill="#ffc83d"/><text x="150" y="110" font-family="Fredoka,sans-serif" font-size="64" font-weight="700" fill="#fff" opacity=".22">7+5</text></svg>
   <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
   <h1>${t('title')}</h1><p>${t('tag')}</p><span class="rules">${t('rules')}</span>
-  <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div><p class="credit">Prompted by Johan · made by Claude</p></div></header>
+  <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div><p class="credit">Prompted by Johan · made by Claude · v${VERSION}</p></div></header>
   <main class="wrap"><div class="menu">${IDS.map(g=>tile(g)).join('')}${tile('mix','mix')}
   <button class="tile res" data-g="res"><span class="ic" style="background:var(--blue)">${ICON.res}</span><span><h3>${t('results')}</h3><p>${t('resultsD')}</p></span></button></div>
   <p class="foot">${cloud?t('synced'):t('saved')}</p></main>`;
