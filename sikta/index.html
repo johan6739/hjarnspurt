@@ -135,26 +135,24 @@ const fmt=(n,d=1)=>Number(n).toFixed(d).replace('.',S.lang==='en'?'.':',');
 /* ---------- sensors ---------- */
 // view = where the phone points, in degrees (yaw right +, pitch up +)
 const view={yaw:0,pitch:0};
-let gyroSeen=false,lastGyroT=0,useMouse=false;
-function screenAngle(){return (screen.orientation&&screen.orientation.angle)||window.orientation||0}
-addEventListener('devicemotion',e=>{
-  const r=e.rotationRate;if(!r||r.beta==null||r.gamma==null)return;
-  const now=performance.now();
-  if(!gyroSeen&&(Math.abs(r.beta)+Math.abs(r.gamma)+Math.abs(r.alpha||0))===0)return; // desktop Chrome sends zeros
-  gyroSeen=true;
-  const dt=lastGyroT?Math.min(.1,(now-lastGyroT)/1000):(e.interval>1?e.interval/1000:e.interval||.016);
-  lastGyroT=now;
-  // rotation rate vector in device axes (x,y,z) = (beta,gamma,alpha) deg/s
-  const w=[r.beta,r.gamma,r.alpha||0];
-  const a=((screenAngle()%360)+360)%360;
-  let sR,sU; // screen-right and screen-up axes in device coordinates
-  if(a===90){sR=[0,-1,0];sU=[1,0,0]}else if(a===180){sR=[-1,0,0];sU=[0,-1,0]}else if(a===270){sR=[0,1,0];sU=[-1,0,0]}else{sR=[1,0,0];sU=[0,1,0]}
-  const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
-  view.yaw+=-dot(w,sU)*dt;
-  view.pitch+=dot(w,sR)*dt;
+let gyroSeen=false,useMouse=false;
+// Aim comes from the phone's fused orientation (deviceorientation). We take the direction the
+// back camera points, so it works the same on iPhone and Android and whichever way the screen is turned.
+let lastHead=null;
+const D2R=Math.PI/180;
+addEventListener('deviceorientation',e=>{
+  if(e.beta==null||e.gamma==null)return;
+  const al=(e.alpha||0)*D2R,be=e.beta*D2R,ga=e.gamma*D2R;
+  const ca=Math.cos(al),sa=Math.sin(al),cb=Math.cos(be),sb=Math.sin(be),cg=Math.cos(ga),sg=Math.sin(ga);
+  // back-camera direction in world axes (x east, y north, z up) = -(device z axis)
+  const bx=-(ca*sg+sa*sb*cg),by=-(sa*sg-ca*sb*cg),bz=-(cb*cg);
+  const head=Math.atan2(bx,by)/D2R,pitch=Math.asin(Math.max(-1,Math.min(1,bz)))/D2R;
+  if(lastHead!=null){let d=head-lastHead;if(d>180)d-=360;if(d<-180)d+=360;view.yaw+=d}
+  lastHead=head;view.pitch=pitch;
+  if(!gyroSeen&&(e.alpha||e.beta||e.gamma))gyroSeen=true;
 });
 async function askSensors(){
-  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const r=await DeviceMotionEvent.requestPermission();return r==='granted'}}catch(e){return false}
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();return r==='granted'}}catch(e){return false}
   return true;
 }
 let wake=null;
