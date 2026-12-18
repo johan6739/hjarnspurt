@@ -70,7 +70,7 @@ canvas.bars{width:100%;height:170px;display:block}
 </div>
 <script>
 'use strict';
-const VERSION='v1.1';
+const VERSION='v1.2';
 const L={
 sv:{title:'Älgjakt',sub:'En älg springer förbi på okänt avstånd. Följ med i kikarsiktet, håll rätt förhåll och skjut. Kulan är en .308 Win på 12 g – den behöver tid att nå fram.',
  how:'Så jagar du',h1:'Håll telefonen bekvämt. Luta (eller vrid) för att svänga med geväret.',h2:'Avståndet till älgen visas överst. Pilen visar var älgen är.',h3:'Sikta framför älgen så att kulan och älgen möts. Tryck på skärmen för att skjuta – ett skott per älg.',h4:'Träff i hjärta/lungor ger 5 eller 4 poäng. Annan träff i kroppen är ett skadskott (1 poäng). 10 älgar per jakt, och de blir snabbare och längre bort.',
@@ -298,7 +298,7 @@ function trigger(){
   const hb=r*Math.tan(a.pitch*D2R)+dh+EYE; // height above ground where the bullet crosses the path
   const tImp=now+tof*1000,xm=mooseX(m,tImp);
   const u=(xb-xm)*m.dir; // along the moose's body, + = towards its head
-  const vital={u:.55,h:1.25};
+  const vital=VITAL;
   const du=u-vital.u,dh2=hb-vital.h,dv=Math.hypot(du,dh2);
   let pts=0,zone='z0';
   if(dv<=.18){pts=5;zone='z5'}else if(dv<=.32){pts=4;zone='z4'}else if(inBody(u,hb)){pts=1;zone='z1'}
@@ -313,12 +313,15 @@ function trigger(){
   $('hScore').textContent=G.res.reduce((s,r)=>s+r.pts,0);
   setTimeout(()=>{if(G&&G.phase==='show')nextMoose()},4200);
 }
-// moose body model, metres: u along body (+ = head end), h above ground
-function inBody(u,h){
-  if(((u-.05)/1.25)**2+((h-1.45)/.48)**2<=1)return true;           // torso
-  if(u>.9&&u<1.65&&h>1.35&&h<2.0&&Math.abs((h-1.4)-(u-.9)*.6)<.3)return true; // neck
-  if(((u-1.85)/.32)**2+((h-1.75)/.2)**2<=1)return true;            // head
-  return false}
+// bull moose model in metres: u along the body (+ = head end), h above ground
+const BODY=[[-1.18,1.78],[-1.32,1.6],[-1.3,1.3],[-1.15,1.12],[-.85,1.04],[-.2,.98],[.45,.99],[.85,1.06],[1.05,1.25],[1.15,1.48],[1.38,1.6],[1.5,1.56],
+  [1.95,1.42],[2.16,1.4],[2.24,1.5],[2.2,1.6],[2.02,1.7],[1.72,1.9],[1.5,2.0],[1.3,2.0],[1.05,2.08],[.7,2.18],[.4,2.08],[0,1.92],[-.6,1.84]];
+const BELL=[[1.52,1.56],[1.62,1.5],[1.6,1.2],[1.54,1.18],[1.48,1.5]];
+const EAR=[[1.42,1.98],[1.26,2.2],[1.34,2.22],[1.52,2.02]];
+const ANTLER=[[1.46,2.02],[1.36,2.16],[1.2,2.22],[.98,2.3],[.86,2.42],[.92,2.5],[1.02,2.44],[1.0,2.62],[1.1,2.52],[1.16,2.7],[1.25,2.55],[1.33,2.74],[1.4,2.57],[1.5,2.72],[1.56,2.55],[1.68,2.66],[1.7,2.48],[1.82,2.5],[1.78,2.36],[1.66,2.24],[1.56,2.12]];
+const VITAL={u:.62,h:1.36};
+function inPoly(P,u,h){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c2,d]=P[j];if((b>h)!==(d>h)&&u<(c2-a)*(h-b)/(d-b)+a)c=!c}return c}
+function inBody(u,h){return inPoly(BODY,u,h)||inPoly(BELL,u,h)}
 
 /* ---------- drawing ---------- */
 function W2S(yaw,pitch,a){return[W/2+(yaw-a.yaw)*PPD,H/2-(pitch-a.pitch)*PPD]}
@@ -326,25 +329,25 @@ function pt(m,x,u,h,a){ // moose-local point -> screen
   const wx=x+u*m.dir,yaw=Math.atan2(wx,m.d)*R2D,pitch=Math.atan2(h-EYE,Math.hypot(wx,m.d))*R2D;return W2S(yaw,pitch,a)}
 function drawMoose(m,x,a,ph,showVital){
   const P=(u,h)=>pt(m,x,u,h,a);
-  const leg=(u0,phase)=>{const sw=Math.sin(ph+phase)*.32,lift=Math.max(0,Math.cos(ph+phase))*.18;
-    const [kx,ky]=P(u0+sw*.5,.55+lift*.6),[hx,hy]=P(u0,1.1),[fx,fy]=P(u0+sw,lift*.4);
-    ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(fx,fy);ctx.stroke()};
   const sc=PPD*R2D/m.d; // pixels per metre
-  ctx.strokeStyle='#1d1b22';ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.lineWidth=Math.max(2,.17*sc);
-  leg(-.85,Math.PI);leg(.75,0); // far legs
-  ctx.fillStyle='#2b2830';
-  // torso
-  ctx.beginPath();for(let i=0;i<=40;i++){const q=i/40*Math.PI*2;const [px,py]=P(.05+Math.cos(q)*1.25,1.45+Math.sin(q)*(q>Math.PI*.1&&q<Math.PI*.6?.56:.46));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.fill();
-  // neck + head
-  ctx.beginPath();[[.85,1.2],[.95,1.85],[1.55,2.0],[1.95,1.9],[2.15,1.62],[2.05,1.52],[1.7,1.6],[1.3,1.45],[1.1,1.15]].forEach(([u,h],i)=>{const[px,py]=P(u,h);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath();ctx.fill();
-  // ears + bell
-  ctx.beginPath();[[1.6,1.98],[1.5,2.22],[1.7,2.02]].forEach(([u,h],i)=>{const[px,py]=P(u,h);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.fill();
-  ctx.lineWidth=Math.max(1.5,.07*sc);ctx.beginPath();{const[a1,b1]=P(1.75,1.55),[a2,b2]=P(1.72,1.3);ctx.moveTo(a1,b1);ctx.lineTo(a2,b2)}ctx.stroke();
-  ctx.strokeStyle='#2b2830';ctx.lineWidth=Math.max(2,.17*sc);
-  leg(-.75,0);leg(.85,Math.PI); // near legs
+  const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach(([u,h],i)=>{const[px,py]=P(u,h);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath();ctx.fill()};
+  const seg=(p1,p2,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,w*sc);ctx.beginPath();ctx.moveTo(...P(...p1));ctx.lineTo(...P(...p2));ctx.stroke()};
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // trotting legs: dark upper leg, long pale lower leg
+  const leg=(u0,h0,phase,hind,dark,pale)=>{const c=ph+phase,sw=Math.sin(c)*.34,lift=Math.max(0,Math.cos(c))*.22;
+    const joint=hind?[u0-.18+sw*.35,.62+lift]:[u0+.04+sw*.4,.58+lift],hoof=[u0+sw-(hind?.08:0),lift*.45];
+    seg([u0,h0],joint,hind?.26:.2,dark);seg(joint,hoof,.09,pale);seg(hoof,[hoof[0]+.08,hoof[1]],.08,'#1d1b22')};
+  leg(-.92,1.2,Math.PI,true,'#1f1c24','#77737d');leg(.72,1.1,0,false,'#1f1c24','#77737d'); // far side
+  poly(ANTLER.map(([u,h])=>[u-.1,h-.04]),'#a79f90');                                     // far antler
+  poly(BODY,'#2c2831');
+  // slightly lighter hump and back so the shape reads
+  poly([[.0,1.92],[.4,2.08],[.7,2.18],[1.05,2.08],[1.1,1.95],[.6,1.95],[.1,1.82]],'#3a3540');
+  poly(BELL,'#2c2831');poly(EAR,'#2c2831');
+  ctx.fillStyle='#14121a';ctx.beginPath();ctx.arc(...P(1.74,1.78),Math.max(1,.035*sc),0,7);ctx.fill(); // eye
+  poly(ANTLER,'#d9d1c1');                                                                // near antler
+  leg(-.78,1.2,0,true,'#2c2831','#8e8a94');leg(.86,1.1,Math.PI,false,'#2c2831','#8e8a94'); // near side
   if(showVital){
-    const [vx,vy]=P(.55,1.25);
+    const [vx,vy]=P(VITAL.u,VITAL.h);
     ctx.strokeStyle='rgba(255,200,61,.9)';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(vx,vy,.32*sc,0,7);ctx.stroke();ctx.beginPath();ctx.arc(vx,vy,.18*sc,0,7);ctx.stroke();
   }
