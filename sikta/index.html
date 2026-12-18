@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Stadig hand</title>
+<meta name="theme-color" content="#14162b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1230;--ink:#f2f3ff;--soft:#aab0d6;--card:#1a1f4a;--line:#2b3166;--blue:#2747e0;--sun:#ffc83d;--sky:#56b4e9;--orange:#e69f00}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{background:var(--blue);color:#fff;padding:18px 0 24px}
+.flags{display:flex;flex-wrap:wrap;gap:8px}
+.flag{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:6px 12px 6px 8px;border-radius:999px;min-height:44px;font-weight:800;font-size:14px}
+.flag svg{width:30px;height:20px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.flag[aria-pressed=true]{background:#fff;color:var(--blue)}
+.hero h1{font-size:clamp(34px,8vw,56px);margin-top:18px}
+.hero p{margin:6px 0 0;max-width:56ch}
+.credit{font-size:13px;opacity:.8;margin-top:10px!important}
+.back{display:inline-block;color:#fff;opacity:.85;font-weight:800;margin-top:12px;font-size:14px}
+.diff{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-weight:800}
+.diff button{background:rgba(255,255,255,.14);padding:8px 16px;border-radius:999px;min-height:44px}
+.diff button[aria-pressed=true]{background:var(--sun);color:#14162b}
+main{padding:20px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:8px}
+ol.how{margin:0;padding-left:22px}ol.how li{margin:4px 0}
+.go{display:block;width:100%;background:var(--sun);color:#14162b;font-family:Fredoka,sans-serif;font-weight:700;font-size:26px;padding:16px;border-radius:16px;min-height:64px}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.06);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:Fredoka,sans-serif;font-size:28px;line-height:1.1}
+.stat span{color:var(--soft);font-size:13px;font-weight:700}
+/* play */
+#play{position:fixed;inset:0;background:#232a5c;touch-action:none;display:none}
+#play.on{display:block}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;font-weight:800;pointer-events:none;text-shadow:0 1px 3px #000}
+.hud .big{font-size:22px}
+.tbar{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 52px);height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;pointer-events:none}
+.tbar i{display:block;height:100%;background:var(--sun);width:100%}
+.msg{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center;font-weight:800;padding:0 16px;pointer-events:none;text-shadow:0 1px 3px #000}
+.quit{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:rgba(0,0,0,.4);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:800;min-height:44px}
+.fire{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 56px);background:var(--sun);color:#14162b;font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;padding:12px 34px;border-radius:999px;display:none}
+canvas.res{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto}
+canvas.bars{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--soft);font-size:13px;font-weight:700;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.verdict{font-size:18px;font-weight:800;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--soft);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="play" aria-label="game">
+  <canvas id="cv"></canvas>
+  <div class="hud"><div><span id="hShot"></span></div><div class="big" id="hScore"></div></div>
+  <div class="tbar"><i id="tFill"></i></div>
+  <div class="msg" id="hMsg"></div>
+  <button class="fire" id="fireBtn"></button>
+  <button class="quit" id="quitBtn"></button>
+</div>
+<script>
+'use strict';
+const L={
+sv:{title:'Stadig hand',sub:'Sikta med hela telefonen. Hårkorset står still – det är du som rör dig. Ju stadigare hand, desto bättre träff.',
+ how:'Så spelar du',h1:'Håll telefonen framför dig som en kikare (stående).',h2:'Vrid och luta telefonen tills hårkorset ligger på tavlan.',h3:'Håll stilla och tryck var som helst på skärmen för att skjuta. Ett ryck i avtryckaren syns!',h4:'10 skott per serie. Tavlan blir mindre och börjar röra sig för varje skott.',
+ diff:'Svårighet',d_easy:'Lätt',d_normal:'Normal',d_hard:'Svår',start:'Starta',level:'Nivå',plays:'Spelade serier',best:'Bästa serie',
+ nosens:'Ingen rörelsesensor hittades. Använd musen (eller dra med fingret) och klicka / Skjut-knappen.',sensHint:'Rörelsesensorn används. Se till att skärmen inte är låst i liggande läge.',
+ shot:'Skott',tap:'Tryck för att skjuta',click:'Klicka eller tryck mellanslag för att skjuta',find:'Hitta tavlan – följ pilen',fire:'Skjut',quit:'Avsluta',miss:'Bom!',timeout:'Tiden tog slut',
+ results:'Resultat',total:'Poäng',avg:'Snitt per skott',group:'Spridning',sway:'Darrning före skott',jerk:'Avtryckarryck',aimT:'Siktetid',
+ groupT:'Dina träffar',swayT:'Stadighet per skott',again:'Spela igen',menu:'Meny',lowSway:'Darrning',highJerk:'Ryck',
+ v1:'Prickskytt! Stenhård hand.',v2:'Mycket stadigt – bra jobbat.',v3:'Stadigt, men andas lugnt och krama inte skärmen.',v4:'Handen fladdrar. Stöd armbågarna och försök igen.',
+ tipJerk:'Tips: Ditt avtryck rycker mer än du darrar. Tryck mjukare, eller använd tummen nära kanten.',tipSway:'Tips: Darrningen är din största fiende. Andas ut och skjut i andningspausen.',
+ colShot:'Skott',colPts:'Poäng',colSway:'Darrning',colJerk:'Ryck',colTime:'Tid',newBest:'Nytt rekord!',deg:'°',sec:'s',back:'← Hjärnspurt'},
+fi:{title:'Vakaa käsi',sub:'Tähtää koko puhelimella. Tähtäin pysyy paikallaan – sinä liikut. Mitä vakaampi käsi, sitä parempi osuma.',
+ how:'Näin pelaat',h1:'Pidä puhelinta edessäsi kuin kiikaria (pystyssä).',h2:'Käännä ja kallista puhelinta, kunnes tähtäin on taulun päällä.',h3:'Pysy paikallasi ja napauta mihin tahansa ampuaksesi. Liipaisimen nykäisy näkyy!',h4:'10 laukausta sarjassa. Taulu pienenee ja alkaa liikkua joka laukauksella.',
+ diff:'Vaikeus',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',start:'Aloita',level:'Taso',plays:'Pelatut sarjat',best:'Paras sarja',
+ nosens:'Liikeanturia ei löytynyt. Käytä hiirtä (tai vedä sormella) ja klikkaa / Ammu-painiketta.',sensHint:'Liikeanturi on käytössä. Varmista, ettei näyttö ole lukittu vaakatasoon.',
+ shot:'Laukaus',tap:'Napauta ampuaksesi',click:'Klikkaa tai paina välilyöntiä ampuaksesi',find:'Etsi taulu – seuraa nuolta',fire:'Ammu',quit:'Lopeta',miss:'Ohi!',timeout:'Aika loppui',
+ results:'Tulokset',total:'Pisteet',avg:'Keskiarvo / laukaus',group:'Hajonta',sway:'Tärinä ennen laukausta',jerk:'Liipaisimen nykäys',aimT:'Tähtäysaika',
+ groupT:'Osumasi',swayT:'Vakaus laukauksittain',again:'Pelaa uudelleen',menu:'Valikko',lowSway:'Tärinä',highJerk:'Nykäys',
+ v1:'Tarkka-ampuja! Kivikova käsi.',v2:'Erittäin vakaa – hienoa.',v3:'Vakaa, mutta hengitä rauhassa äläkä purista näyttöä.',v4:'Käsi heiluu. Tue kyynärpäät ja yritä uudelleen.',
+ tipJerk:'Vinkki: Liipaisu nykäisee enemmän kuin käsi tärisee. Napauta pehmeämmin.',tipSway:'Vinkki: Tärinä on suurin vihollisesi. Hengitä ulos ja ammu hengitystauolla.',
+ colShot:'Laukaus',colPts:'Pisteet',colSway:'Tärinä',colJerk:'Nykäys',colTime:'Aika',newBest:'Uusi ennätys!',deg:'°',sec:'s',back:'← Aivospurtti'},
+en:{title:'Steady Hand',sub:'Aim with the whole phone. The crosshair stays still – you are the one moving. The steadier your hand, the better your hit.',
+ how:'How to play',h1:'Hold the phone in front of you like binoculars (upright).',h2:'Turn and tilt the phone until the crosshair is on the target.',h3:'Hold still and tap anywhere on the screen to shoot. A jerky trigger shows!',h4:'10 shots per series. The target shrinks and starts moving with every shot.',
+ diff:'Difficulty',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',start:'Start',level:'Level',plays:'Series played',best:'Best series',
+ nosens:'No motion sensor found. Use the mouse (or drag a finger) and click / the Shoot button.',sensHint:'Using the motion sensor. Make sure the screen is not locked in landscape.',
+ shot:'Shot',tap:'Tap to shoot',click:'Click or press Space to shoot',find:'Find the target – follow the arrow',fire:'Shoot',quit:'Quit',miss:'Miss!',timeout:'Time ran out',
+ results:'Results',total:'Score',avg:'Average per shot',group:'Group size',sway:'Sway before shot',jerk:'Trigger jerk',aimT:'Aim time',
+ groupT:'Your hits',swayT:'Steadiness per shot',again:'Play again',menu:'Menu',lowSway:'Sway',highJerk:'Jerk',
+ v1:'Sharpshooter! Rock-solid hand.',v2:'Very steady – nice work.',v3:'Steady, but breathe calmly and don’t squeeze the screen.',v4:'Your hand is wobbling. Brace your elbows and try again.',
+ tipJerk:'Tip: Your trigger tap moves the phone more than your sway. Tap more softly.',tipSway:'Tip: Sway is your main enemy. Breathe out and shoot in the pause.',
+ colShot:'Shot',colPts:'Points',colSway:'Sway',colJerk:'Jerk',colTime:'Time',newBest:'New record!',deg:'°',sec:'s',back:'← Brain Sprint'},
+de:{title:'Ruhige Hand',sub:'Ziele mit dem ganzen Handy. Das Fadenkreuz steht still – du bewegst dich. Je ruhiger die Hand, desto besser der Treffer.',
+ how:'So wird gespielt',h1:'Halte das Handy wie ein Fernglas vor dich (hochkant).',h2:'Dreh und neige das Handy, bis das Fadenkreuz auf der Scheibe liegt.',h3:'Halte still und tippe irgendwo auf den Bildschirm, um zu schießen. Ein Verreißen sieht man!',h4:'10 Schuss pro Serie. Die Scheibe wird mit jedem Schuss kleiner und beginnt sich zu bewegen.',
+ diff:'Schwierigkeit',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',start:'Start',level:'Stufe',plays:'Gespielte Serien',best:'Beste Serie',
+ nosens:'Kein Bewegungssensor gefunden. Nimm die Maus (oder zieh mit dem Finger) und klicke / den Schießen-Knopf.',sensHint:'Bewegungssensor aktiv. Achte darauf, dass der Bildschirm nicht im Querformat gesperrt ist.',
+ shot:'Schuss',tap:'Tippen zum Schießen',click:'Klicken oder Leertaste zum Schießen',find:'Finde die Scheibe – folge dem Pfeil',fire:'Schießen',quit:'Beenden',miss:'Daneben!',timeout:'Zeit abgelaufen',
+ results:'Ergebnis',total:'Punkte',avg:'Schnitt pro Schuss',group:'Streuung',sway:'Zittern vor dem Schuss',jerk:'Abzugsfehler',aimT:'Zielzeit',
+ groupT:'Deine Treffer',swayT:'Ruhe pro Schuss',again:'Nochmal',menu:'Menü',lowSway:'Zittern',highJerk:'Verreißen',
+ v1:'Scharfschütze! Felsenfeste Hand.',v2:'Sehr ruhig – gut gemacht.',v3:'Ruhig, aber atme gleichmäßig und drück nicht aufs Display.',v4:'Die Hand wackelt. Stütz die Ellbogen ab und versuch es nochmal.',
+ tipJerk:'Tipp: Dein Antippen bewegt das Handy mehr als dein Zittern. Tippe sanfter.',tipSway:'Tipp: Das Zittern ist dein größter Feind. Ausatmen und in der Atempause schießen.',
+ colShot:'Schuss',colPts:'Punkte',colSway:'Zittern',colJerk:'Verreißen',colTime:'Zeit',newBest:'Neuer Rekord!',deg:'°',sec:'s',back:'← Hirnsprint'}
+};
+const LANGS=[['sv','Svenska'],['fi','Suomi'],['en','English'],['de','Österreich']];
+const FLAG={
+sv:'<svg viewBox="0 0 16 10"><rect width="16" height="10" fill="#006aa7"/><rect x="5" width="2" height="10" fill="#fecc02"/><rect y="4" width="16" height="2" fill="#fecc02"/></svg>',
+fi:'<svg viewBox="0 0 18 11"><rect width="18" height="11" fill="#fff"/><rect x="5" width="3" height="11" fill="#002f6c"/><rect y="4" width="18" height="3" fill="#002f6c"/></svg>',
+en:'<svg viewBox="0 0 60 30"><clipPath id="uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#uk)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
+de:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#c8102e"/><rect y="2" width="9" height="2" fill="#fff"/></svg>'
+};
+const KEY='stadighand.v1';
+let S={lang:'sv',diff:'normal',plays:{},best:{},hist:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const t=k=>(L[S.lang]||L.sv)[k]??L.en[k]??k;
+const $=id=>document.getElementById(id);
+const app=$('app');
+const DIFF={easy:{r:3.2,drift:.5,time:12},normal:{r:2.2,drift:.8,time:10},hard:{r:1.5,drift:1.1,time:8}};
+const level=()=>Math.min(10,S.plays[S.diff]||0);
+const fmt=(n,d=1)=>Number(n).toFixed(d).replace('.',S.lang==='en'?'.':',');
+
+/* ---------- sensors ---------- */
+// view = where the phone points, in degrees (yaw right +, pitch up +)
+const view={yaw:0,pitch:0};
+let gyroSeen=false,lastGyroT=0,useMouse=false;
+function screenAngle(){return (screen.orientation&&screen.orientation.angle)||window.orientation||0}
+addEventListener('devicemotion',e=>{
+  const r=e.rotationRate;if(!r||r.beta==null||r.gamma==null)return;
+  const now=performance.now();
+  if(!gyroSeen&&(Math.abs(r.beta)+Math.abs(r.gamma)+Math.abs(r.alpha||0))===0)return; // desktop Chrome sends zeros
+  gyroSeen=true;
+  const dt=lastGyroT?Math.min(.1,(now-lastGyroT)/1000):(e.interval>1?e.interval/1000:e.interval||.016);
+  lastGyroT=now;
+  // rotation rate vector in device axes (x,y,z) = (beta,gamma,alpha) deg/s
+  const w=[r.beta,r.gamma,r.alpha||0];
+  const a=((screenAngle()%360)+360)%360;
+  let sR,sU; // screen-right and screen-up axes in device coordinates
+  if(a===90){sR=[0,-1,0];sU=[1,0,0]}else if(a===180){sR=[-1,0,0];sU=[0,-1,0]}else if(a===270){sR=[0,1,0];sU=[-1,0,0]}else{sR=[1,0,0];sU=[0,1,0]}
+  const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  view.yaw+=-dot(w,sU)*dt;
+  view.pitch+=dot(w,sR)*dt;
+});
+async function askSensors(){
+  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const r=await DeviceMotionEvent.requestPermission();return r==='granted'}}catch(e){return false}
+  return true;
+}
+let wake=null;
+async function lockAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+
+/* ---------- menu ---------- */
+function menu(){
+  document.documentElement.lang=S.lang;document.title=t('title');
+  const b=S.best[S.diff];
+  app.innerHTML=`<header class="hero"><div class="wrap">
+  <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
+  <h1>🎯 ${t('title')}</h1><p>${t('sub')}</p>
+  <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div>
+  <p class="credit">Prompted by Johan · made by Claude</p><a class="back" href="../">${t('back')}</a></div></header>
+  <main class="wrap">
+  <button class="go" id="go">${t('start')} ▶</button>
+  <div class="card" style="margin-top:16px"><div class="stats">
+   <div class="stat"><b>${level()+1}</b><span>${t('level')}</span></div>
+   <div class="stat"><b>${S.plays[S.diff]||0}</b><span>${t('plays')}</span></div>
+   <div class="stat"><b>${b!=null?fmt(b):'–'}</b><span>${t('best')}</span></div></div></div>
+  <div class="card"><h2>${t('how')}</h2><ol class="how"><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ol>
+  <p class="note" id="sensNote"></p></div></main>`;
+  app.querySelectorAll('.flag').forEach(x=>x.onclick=()=>{S.lang=x.dataset.l;save();menu()});
+  app.querySelectorAll('.diff button').forEach(x=>x.onclick=()=>{S.diff=x.dataset.d;save();menu()});
+  $('go').onclick=start;
+  $('sensNote').textContent=gyroSeen?t('sensHint'):'';
+}
+
+/* ---------- game ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),cx2d=ctx;
+let W=0,H=0,DPR=1,PPD=20;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;PPD=Math.min(W,H)/18}
+addEventListener('resize',resize);
+let G=null,raf=0;
+const mouse={x:0,y:0,has:false};
+
+async function start(){
+  await askSensors();lockAwake();
+  resize();
+  G={n:0,shots:[],lvl:level(),phase:'wait',samples:[],t0:0,target:null,pending:null,flash:null,mx:{yaw:0,pitch:0,vy:0,vp:0}};
+  $('play').classList.add('on');
+  $('quitBtn').textContent=t('quit');$('fireBtn').textContent=t('fire');
+  // give the gyro a moment to report before deciding on the fallback
+  setTimeout(()=>{useMouse=!gyroSeen;$('fireBtn').style.display=useMouse&&matchMedia('(pointer:coarse)').matches?'block':'none';nextShot()},gyroSeen?50:700);
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function nextShot(){
+  if(G.n>=10)return finish();
+  const D=DIFF[S.diff],k=G.n+G.lvl*.6; // difficulty rises each shot and each series
+  const r=Math.max(.45,D.r*Math.pow(.9,k));
+  const ang=Math.random()*Math.PI*2,dist=6+Math.random()*7;
+  const cur=aim();
+  G.target={yaw:cur.yaw+Math.cos(ang)*dist,pitch:cur.pitch+Math.sin(ang)*dist*.7,r,
+    drift:G.n>=3?D.drift*(.4+.12*k):0,ph:Math.random()*6.28,fx:.35+Math.random()*.25,fy:.5+Math.random()*.3,
+    limit:Math.max(5,D.time-G.lvl*.3)};
+  G.samples=[];G.t0=performance.now();G.phase='aim';
+  $('hShot').textContent=`${t('shot')} ${G.n+1}/10`;
+  $('hScore').textContent=fmt(G.shots.reduce((s,x)=>s+x.pts,0));
+  $('hMsg').textContent=t('find');
+}
+// current aim (degrees)
+function aim(){
+  if(!useMouse)return{yaw:view.yaw,pitch:view.pitch};
+  return{yaw:G.mx.yaw,pitch:G.mx.pitch};
+}
+// target centre (with drift) at time ms
+function tpos(tg,now){
+  const s=(now-G.t0)/1000;
+  return{yaw:tg.yaw+Math.sin(s*tg.fx+tg.ph)*tg.drift,pitch:tg.pitch+Math.sin(s*tg.fy+tg.ph*1.7)*tg.drift*.6};
+}
+function mouseStep(dt){
+  // mouse/drag fallback: aim lags the pointer and has a little hand tremor, so it is not trivial
+  const m=G.mx,gx=(mouse.x-W/2)/PPD*1.6,gy=-(mouse.y-H/2)/PPD*1.6;
+  const kk=1-Math.exp(-dt*9);
+  m.vy+=(gx-m.yaw)*kk*.9;m.vp+=(gy-m.pitch)*kk*.9;m.vy*=.78;m.vp*=.78;
+  const s=performance.now()/1000,tr=.06+.02*G.lvl;
+  m.yaw+=m.vy+Math.sin(s*7.3)*tr*dt*6+Math.sin(s*3.1)*tr*dt*3;
+  m.pitch+=m.vp+Math.cos(s*6.1)*tr*dt*6+Math.sin(s*2.3)*tr*dt*3;
+}
+let lastT=0;
+function loop(now){
+  raf=requestAnimationFrame(loop);
+  const dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;
+  if(!G)return;
+  if(useMouse&&mouse.has)mouseStep(dt);
+  const a=aim();
+  if(G.phase==='aim'){
+    const tp=tpos(G.target,now);
+    G.samples.push({t:now,dy:a.yaw-tp.yaw,dp:a.pitch-tp.pitch});
+    if(G.samples.length>600)G.samples.shift();
+    const left=G.target.limit-(now-G.t0)/1000;
+    $('tFill').style.width=Math.max(0,left/G.target.limit*100)+'%';
+    const d=Math.hypot(a.yaw-tp.yaw,a.pitch-tp.pitch);
+    $('hMsg').textContent=d<G.target.r*1.6?(useMouse&&!matchMedia('(pointer:coarse)').matches?t('click'):t('tap')):t('find');
+    if(left<=0&&!G.pending)registerShot(now,true);
+  }
+  if(G.pending&&now>=G.pending.at)resolveShot(now);
+  draw(now,a);
+}
+function trigger(){
+  if(!G||G.phase!=='aim'||G.pending)return;
+  const now=performance.now(),a0=aim(),tp0=tpos(G.target,now);
+  if(Math.hypot(a0.yaw-tp0.yaw,a0.pitch-tp0.pitch)>G.target.r*3)return; // ignore taps while still searching
+  // the shot leaves 90 ms after the tap: any jolt from tapping moves it (like a real trigger)
+  G.pending={at:now+90,tap:now,a:aim()};
+}
+function registerShot(now,timeout){
+  G.pending={at:now,tap:now,a:aim(),timeout};
+}
+function resolveShot(now){
+  const p=G.pending;G.pending=null;
+  const tg=G.target,a=aim(),tp=tpos(tg,now);
+  const dy=a.yaw-tp.yaw,dp=a.pitch-tp.pitch,d=Math.hypot(dy,dp);
+  let pts=0;
+  if(!p.timeout&&d<=tg.r)pts=Math.min(10.9,Math.max(1,Math.floor((10.99-10*d/tg.r)*10)/10));
+  // sway: RMS distance from the mean aim point during the last second before the tap
+  const win=G.samples.filter(s=>s.t>=p.tap-1000&&s.t<=p.tap);
+  let sway=0;
+  if(win.length>3){const my=win.reduce((s,x)=>s+x.dy,0)/win.length,mp=win.reduce((s,x)=>s+x.dp,0)/win.length;
+    sway=Math.sqrt(win.reduce((s,x)=>s+(x.dy-my)**2+(x.dp-mp)**2,0)/win.length)}
+  const jerk=p.timeout?0:Math.hypot(a.yaw-p.a.yaw,a.pitch-p.a.pitch);
+  const shot={pts,rx:dy/tg.r,ry:dp/tg.r,d,r:tg.r,sway,jerk,time:(p.tap-G.t0)/1000,timeout:!!p.timeout,trace:win.map(s=>[s.dy/tg.r,s.dp/tg.r])};
+  G.shots.push(shot);G.n++;G.phase='show';
+  G.flash={shot,until:now+1500,tg:{...tg},tp};
+  $('hMsg').textContent=p.timeout?t('timeout'):pts?`${fmt(pts)}  ·  ${t('lowSway')} ${fmt(sway,2)}${t('deg')}`:t('miss');
+  $('hScore').textContent=fmt(G.shots.reduce((s,x)=>s+x.pts,0));
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+  setTimeout(()=>{if(G&&G.phase==='show')nextShot()},1500);
+}
+
+/* ---------- drawing ---------- */
+function drawTarget(x,y,R,ctx=cx2d){
+  // classic paper target: white card, black aiming mark, 10 rings
+  ctx.fillStyle='#f6f4ec';ctx.beginPath();ctx.arc(x,y,R*1.08,0,7);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,R*.6,0,7);ctx.fill();
+  for(let i=1;i<=10;i++){const rr=R*i/10;ctx.strokeStyle=rr<=R*.6?'#f6f4ec':'#111';ctx.lineWidth=Math.max(.6,R/120);ctx.beginPath();ctx.arc(x,y,rr,0,7);ctx.stroke()}
+  ctx.fillStyle='#f6f4ec';ctx.beginPath();ctx.arc(x,y,Math.max(1.5,R*.025),0,7);ctx.fill();
+}
+function draw(now,a){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  // background: a grid fixed in the world so you can feel your own motion
+  ctx.fillStyle='#232a5c';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.beginPath();
+  const span=W/PPD/2+5,spanY=H/PPD/2+5;
+  for(let k=Math.floor((a.yaw-span)/5)*5;k<=a.yaw+span;k+=5){const x=W/2+(k-a.yaw)*PPD;ctx.moveTo(x,0);ctx.lineTo(x,H)}
+  for(let k=Math.floor((a.pitch-spanY)/5)*5;k<=a.pitch+spanY;k+=5){const y=H/2+(a.pitch-k)*PPD;ctx.moveTo(0,y);ctx.lineTo(W,y)}
+  ctx.stroke();
+  const cx=W/2,cy=H/2;
+  const F=G.flash&&now<G.flash.until?G.flash:null;
+  const tg=F?F.tg:G.target;
+  if(tg){
+    const tp=F?F.tp:tpos(tg,now);
+    const x=cx+(tp.yaw-a.yaw)*PPD,y=cy+(a.pitch-tp.pitch)*PPD,R=tg.r*PPD;
+    drawTarget(x,y,R);
+    if(F){
+      const s=F.shot;
+      // last second of aim, drawn on the target
+      ctx.strokeStyle='rgba(86,180,233,.9)';ctx.lineWidth=2;ctx.beginPath();
+      s.trace.forEach(([u,v],i)=>{const px=x+u*R,py=y-v*R;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();
+      if(!s.timeout){ctx.fillStyle='#ffc83d';ctx.strokeStyle='#14162b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+s.rx*R,y-s.ry*R,Math.max(5,R*.07),0,7);ctx.fill();ctx.stroke()}
+    }
+    // arrow when target is off screen
+    if(x<-R||x>W+R||y<-R||y>H+R){
+      const ang=Math.atan2(y-cy,x-cx),rr=Math.min(W,H)*.32;
+      ctx.save();ctx.translate(cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr);ctx.rotate(ang);
+      ctx.fillStyle='#ffc83d';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-10,-14);ctx.lineTo(-4,0);ctx.lineTo(-10,14);ctx.closePath();ctx.fill();ctx.restore();
+    }
+  }
+  // crosshair (fixed)
+  const c=Math.min(W,H)*.09,gap=8;
+  ctx.lineCap='round';
+  for(const [col,lw] of [['rgba(0,0,0,.7)',4],['#ffc83d',2]]){
+    ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+    ctx.moveTo(cx-c,cy);ctx.lineTo(cx-gap,cy);ctx.moveTo(cx+gap,cy);ctx.lineTo(cx+c,cy);
+    ctx.moveTo(cx,cy-c);ctx.lineTo(cx,cy-gap);ctx.moveTo(cx,cy+gap);ctx.lineTo(cx,cy+c);
+    ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,c*.62,0,7);ctx.stroke();
+  }
+  ctx.fillStyle='#ffc83d';ctx.beginPath();ctx.arc(cx,cy,2,0,7);ctx.fill();
+}
+
+/* ---------- input ---------- */
+const play=$('play');
+play.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  if(useMouse){mouse.x=e.clientX;mouse.y=e.clientY;mouse.has=true;if(e.pointerType==='mouse')trigger();return}
+  trigger();
+});
+play.addEventListener('pointermove',e=>{if(useMouse){mouse.x=e.clientX;mouse.y=e.clientY;if(!mouse.has){mouse.has=true;G&&(G.mx.yaw=(mouse.x-W/2)/PPD*1.6,G.mx.pitch=-(mouse.y-H/2)/PPD*1.6)}}});
+$('fireBtn').addEventListener('pointerdown',e=>{e.stopPropagation();trigger()});
+addEventListener('keydown',e=>{if(G&&(e.code==='Space'||e.key===' ')){e.preventDefault();trigger()}else if(G&&e.key==='Escape')quit()});
+$('quitBtn').onclick=quit;
+function quit(){stop();menu()}
+function stop(){cancelAnimationFrame(raf);G=null;$('play').classList.remove('on');try{wake&&wake.release()}catch(e){};wake=null}
+
+/* ---------- results ---------- */
+function finish(){
+  const shots=G.shots;stop();
+  const total=shots.reduce((s,x)=>s+x.pts,0);
+  const hit=shots.filter(s=>!s.timeout);
+  const mean=(arr,f)=>arr.length?arr.reduce((s,x)=>s+f(x),0)/arr.length:0;
+  const sway=mean(hit,s=>s.sway),jerk=mean(hit,s=>s.jerk),tm=mean(hit,s=>s.time);
+  // group size: mean distance from group centre, in degrees
+  const gx=mean(hit,s=>s.rx*s.r),gy=mean(hit,s=>s.ry*s.r),group=mean(hit,s=>Math.hypot(s.rx*s.r-gx,s.ry*s.r-gy));
+  const prevBest=S.best[S.diff];const isBest=prevBest==null||total>prevBest;
+  if(isBest)S.best[S.diff]=total;
+  S.plays[S.diff]=(S.plays[S.diff]||0)+1;
+  S.hist.push({d:S.diff,at:Date.now(),total:+total.toFixed(1),sway:+sway.toFixed(3),jerk:+jerk.toFixed(3)});S.hist=S.hist.slice(-50);
+  save();
+  const v=total>=90?'v1':total>=70?'v2':total>=40?'v3':'v4';
+  app.innerHTML=`<header class="hero"><div class="wrap"><h1>${t('results')}</h1><p class="big" style="font-size:44px;margin-top:8px">${fmt(total)} <span style="font-size:20px;opacity:.8">/ 109</span></p>
+   ${isBest?`<p style="font-weight:800">⭐ ${t('newBest')}</p>`:''}<p class="verdict">${t(v)}</p><p class="credit">Prompted by Johan · made by Claude</p></div></header>
+  <main class="wrap">
+   <div class="card"><div class="stats">
+    <div class="stat"><b>${fmt(total/10)}</b><span>${t('avg')}</span></div>
+    <div class="stat"><b>${fmt(sway,2)}°</b><span>${t('sway')}</span></div>
+    <div class="stat"><b>${fmt(jerk,2)}°</b><span>${t('jerk')}</span></div>
+    <div class="stat"><b>${fmt(group,2)}°</b><span>${t('group')}</span></div>
+    <div class="stat"><b>${fmt(tm)} ${t('sec')}</b><span>${t('aimT')}</span></div></div>
+    <p class="note">${jerk>sway*1.2?t('tipJerk'):t('tipSway')}</p></div>
+   <div class="card"><h2>${t('groupT')}</h2><canvas class="res" id="grp"></canvas></div>
+   <div class="card"><h2>${t('swayT')}</h2><canvas class="bars" id="bars"></canvas>
+    <div class="legend"><span><i style="background:#56b4e9"></i>${t('lowSway')}</span><span><i style="background:#e69f00"></i>${t('highJerk')}</span></div></div>
+   <div class="card"><table><thead><tr><th>${t('colShot')}</th><th>${t('colPts')}</th><th>${t('colSway')}</th><th>${t('colJerk')}</th><th>${t('colTime')}</th></tr></thead><tbody>
+    ${shots.map((s,i)=>`<tr><td>${i+1}</td><td>${s.timeout?'–':fmt(s.pts)}</td><td>${fmt(s.sway,2)}°</td><td>${s.timeout?'–':fmt(s.jerk,2)+'°'}</td><td>${fmt(s.time)} ${t('sec')}</td></tr>`).join('')}
+   </tbody></table></div>
+   <button class="go" id="again">${t('again')} ▶</button>
+   <button class="go" id="menuB" style="background:var(--card);color:var(--ink);margin-top:10px;font-size:20px">${t('menu')}</button>
+  </main>`;
+  $('again').onclick=start;$('menuB').onclick=menu;
+  // group plot on one normalised target
+  const c=$('grp'),sz=c.clientWidth||320,dpr=Math.min(2,devicePixelRatio||1);c.width=sz*dpr;c.height=sz*dpr;
+  const x=c.getContext('2d');x.scale(dpr,dpr);
+  const R=sz*.44;drawTarget(sz/2,sz/2,R,x);
+  hit.forEach((s,i)=>{const k=Math.min(1,1.12/Math.hypot(s.rx,s.ry)||1),px=sz/2+s.rx*k*R,py=sz/2-s.ry*k*R;x.fillStyle='#ffc83d';x.strokeStyle='#14162b';x.lineWidth=2;x.beginPath();x.arc(px,py,9,0,7);x.fill();x.stroke();
+    x.fillStyle='#14162b';x.font='bold 11px Nunito,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(shots.indexOf(s)+1,px,py+.5)});
+  // bars: sway (sky blue) and jerk (orange) per shot
+  const b=$('bars'),bw=b.clientWidth||600,bh=150;b.width=bw*dpr;b.height=bh*dpr;const y=b.getContext('2d');y.scale(dpr,dpr);
+  const mx=Math.max(.2,...shots.map(s=>Math.max(s.sway,s.jerk)));
+  const col=bw/10;
+  shots.forEach((s,i)=>{
+    const h1=s.sway/mx*(bh-24),h2=s.jerk/mx*(bh-24);
+    y.fillStyle='#56b4e9';y.fillRect(i*col+col*.14,bh-18-h1,col*.34,h1);
+    y.fillStyle='#e69f00';y.fillRect(i*col+col*.52,bh-18-h2,col*.34,h2);
+    y.fillStyle='#aab0d6';y.font='bold 12px Nunito,sans-serif';y.textAlign='center';y.fillText(i+1,i*col+col/2,bh-3);
+  });
+}
+menu();
+</script>
+</body>
+</html>
