@@ -111,6 +111,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 kbd{font:700 14px Nunito,sans-serif;background:rgba(255,255,255,.25);border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .arena:focus{outline:none}
 .arena.aim{cursor:none}
+.hint2.top{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
 .tiltb{min-height:60px;border-radius:14px;padding:0 14px;background:var(--card);font-weight:800;font-size:14px}
 .tiltb[aria-pressed=true]{background:var(--good);color:#fff}
 .hint2{font-size:13px;color:var(--soft);text-align:center}
@@ -446,8 +447,9 @@ async function enableTilt(){
 }
 const aimLevel=()=>Math.min(10,S.res.aim?.plays||0);
 GAMES.aim=(st,k,c)=>new Promise(done=>{
-  st.innerHTML=`<div class="arena aim"><div class="tgt"></div><svg class="ret" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="32" cy="32" r="20"/><path d="M32 4v18M32 42v18M4 32h18M42 32h18"/><circle cx="32" cy="32" r="2" fill="currentColor"/></svg></div>
-  <div class="aimrow"><button class="tiltb" aria-pressed="${tiltOn}">${t('tilt')}</button><button class="btn sh">${t('shoot')} <kbd>␣</kbd></button></div><p class="hint2">${tiltOn?t('aimTilt'):t('aimHint')}</p>`;
+  const finePtr=!matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:fine)').matches;
+  st.innerHTML=`<p class="hint2 top">${tiltOn?t('aimTilt'):t('aimHint')}</p><div class="arena aim"><div class="tgt"></div><svg class="ret" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="32" cy="32" r="20"/><path d="M32 4v18M32 42v18M4 32h18M42 32h18"/><circle cx="32" cy="32" r="2" fill="currentColor"/></svg></div>
+  <div class="aimrow"><button class="tiltb" aria-pressed="${tiltOn}">${t('tilt')}</button><button class="btn sh">${t('shoot')}${finePtr?` <kbd>${t('spaceKey')}</kbd>`:''}</button></div>`;
   const ar=$('.arena',st),tg=$('.tgt',st),ret=$('.ret',st),hint=$('.hint2',st),tb=$('.tiltb',st);
   const W=ar.clientWidth,H=ar.clientHeight,base=Math.min(W,H);
   const lvl=c.mode==='aim'?aimLevel():0,D=k+2*lvl;
@@ -531,10 +533,10 @@ GAMES.triv=(st,k,c)=>new Promise(done=>{
 
 /* ---------- New games (batch 2) ---------- */
 const L2={
-sv:{diff:'Svårighetsgrad',d_easy:'Lätt',d_normal:'Normal',d_hard:'Svår',sInk:'Välj FÄRGEN på texten',sWord:'Välj vad ORDET säger',oddQ:'Hitta den som skiljer sig!',seqQ:'Vilket tal kommer härnäst?',bigQ:'Vilken blir störst?',dotQ:'Hur många prickar?',rotQ:'Samma form, bara roterad (inte spegelvänd):',pathW:'Följ vägen…',pathD:'Rita vägen!',dualQ:'Stämmer det?',yes:'Rätt',no:'Fel',dualH:'Tryck också på de blå bollarna!',cn:['blå','gul','vit','svart']},
-fi:{diff:'Vaikeustaso',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',sInk:'Valitse tekstin VÄRI',sWord:'Valitse, mitä SANA sanoo',oddQ:'Löydä erilainen!',seqQ:'Mikä luku tulee seuraavaksi?',bigQ:'Kumpi on suurempi?',dotQ:'Montako pistettä?',rotQ:'Sama muoto vain kierrettynä (ei peilattu):',pathW:'Seuraa reittiä…',pathD:'Piirrä reitti!',dualQ:'Pitääkö paikkansa?',yes:'Oikein',no:'Väärin',dualH:'Paina myös sinisiä palloja!',cn:['sininen','keltainen','valkoinen','musta']},
-en:{diff:'Difficulty',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',sInk:'Pick the INK colour',sWord:'Pick what the WORD says',oddQ:'Find the odd one!',seqQ:'What comes next?',bigQ:'Which is bigger?',dotQ:'How many dots?',rotQ:'Same shape, only rotated (not mirrored):',pathW:'Follow the route…',pathD:'Draw the route!',dualQ:'Is it right?',yes:'Right',no:'Wrong',dualH:'Hit the blue balls too!',cn:['blue','yellow','white','black']},
-de:{diff:'Schwierigkeit',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',sInk:'Wähle die FARBE der Schrift',sWord:'Wähle, was das WORT sagt',oddQ:'Finde den Ausreißer!',seqQ:'Welche Zahl kommt als Nächstes?',bigQ:'Was ist größer?',dotQ:'Wie viele Punkte?',rotQ:'Gleiche Form, nur gedreht (nicht gespiegelt):',pathW:'Folge dem Weg…',pathD:'Zeichne den Weg!',dualQ:'Stimmt das?',yes:'Richtig',no:'Falsch',dualH:'Tippe auch auf die blauen Kugeln!',cn:['blau','gelb','weiß','schwarz']}
+sv:{spaceKey:'mellanslag',diff:'Svårighetsgrad',d_easy:'Lätt',d_normal:'Normal',d_hard:'Svår',sInk:'Välj FÄRGEN på texten',sWord:'Välj vad ORDET säger',oddQ:'Hitta den som skiljer sig!',seqQ:'Vilket tal kommer härnäst?',bigQ:'Vilken blir störst?',dotQ:'Hur många prickar?',rotQ:'Samma form, bara roterad (inte spegelvänd):',pathW:'Följ vägen…',pathD:'Rita vägen!',dualQ:'Stämmer det?',yes:'Rätt',no:'Fel',dualH:'Tryck också på de blå bollarna!',cn:['blå','gul','vit','svart']},
+fi:{spaceKey:'välilyönti',diff:'Vaikeustaso',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',sInk:'Valitse tekstin VÄRI',sWord:'Valitse, mitä SANA sanoo',oddQ:'Löydä erilainen!',seqQ:'Mikä luku tulee seuraavaksi?',bigQ:'Kumpi on suurempi?',dotQ:'Montako pistettä?',rotQ:'Sama muoto vain kierrettynä (ei peilattu):',pathW:'Seuraa reittiä…',pathD:'Piirrä reitti!',dualQ:'Pitääkö paikkansa?',yes:'Oikein',no:'Väärin',dualH:'Paina myös sinisiä palloja!',cn:['sininen','keltainen','valkoinen','musta']},
+en:{spaceKey:'Space',diff:'Difficulty',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',sInk:'Pick the INK colour',sWord:'Pick what the WORD says',oddQ:'Find the odd one!',seqQ:'What comes next?',bigQ:'Which is bigger?',dotQ:'How many dots?',rotQ:'Same shape, only rotated (not mirrored):',pathW:'Follow the route…',pathD:'Draw the route!',dualQ:'Is it right?',yes:'Right',no:'Wrong',dualH:'Hit the blue balls too!',cn:['blue','yellow','white','black']},
+de:{spaceKey:'Leertaste',diff:'Schwierigkeit',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',sInk:'Wähle die FARBE der Schrift',sWord:'Wähle, was das WORT sagt',oddQ:'Finde den Ausreißer!',seqQ:'Welche Zahl kommt als Nächstes?',bigQ:'Was ist größer?',dotQ:'Wie viele Punkte?',rotQ:'Gleiche Form, nur gedreht (nicht gespiegelt):',pathW:'Folge dem Weg…',pathD:'Zeichne den Weg!',dualQ:'Stimmt das?',yes:'Richtig',no:'Falsch',dualH:'Tippe auch auf die blauen Kugeln!',cn:['blau','gelb','weiß','schwarz']}
 };
 for(const[l,o]of Object.entries(L2))Object.assign(L[l],o);
 Object.assign(GN,{
@@ -770,7 +772,7 @@ async function play(mode){
   const ui=shell(mode);
   ui.nm.textContent=gname(mode);ui.ct.textContent=t(mode==='mix'?'round':'set',1,SETS);
   const g0=mode==='mix'?'mix':mode;
-  ui.st.innerHTML=`<div class="intro"><div class="ic" style="background:${mode==='mix'?'#14162b':COL[mode]}">${ICON[g0]}</div><h2>${gname(mode)}</h2><p><b>${t('diff')}: ${t('d_'+S.diff)}</b></p><p>${gdesc(mode)}</p>${mode==='aim'?`<p class="lvl"><b>${t('level',aimLevel()+1)}</b> · ${t('lvlD')}</p>`:''}<p><b>${t('rules')}</b></p><button class="btn">${t('start')}</button></div>`;
+  ui.st.innerHTML=`<div class="intro"><div class="ic" style="background:${mode==='mix'?'#14162b':COL[mode]}">${ICON[g0]}</div><h2>${gname(mode)}</h2><p><b>${t('diff')}: ${t('d_'+S.diff)}</b></p><p>${gdesc(mode)}</p>${mode==='aim'?`<p>${t('aimHint')}</p><p class="lvl"><b>${t('level',aimLevel()+1)}</b> · ${t('lvlD')}</p>`:''}<p><b>${t('rules')}</b></p><button class="btn">${t('start')}</button></div>`;
   await new Promise(r=>{$('.btn',ui.st).onclick=r;c.onkey=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r()}}});
   if(c.dead)return;c.onkey=null;
   let total=0;const per=[];
