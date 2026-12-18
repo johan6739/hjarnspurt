@@ -70,7 +70,7 @@ canvas.bars{width:100%;height:170px;display:block}
 </div>
 <script>
 'use strict';
-const VERSION='v1.3';
+const VERSION='v1.4';
 const L={
 sv:{title:'Älgjakt',sub:'En älg springer förbi på okänt avstånd. Följ med i kikarsiktet, håll rätt förhåll och skjut. Kulan är en .308 Win på 12 g – den behöver tid att nå fram.',
  how:'Så jagar du',h1:'Håll telefonen bekvämt. Luta (eller vrid) för att svänga med geväret.',h2:'Avståndet till älgen visas överst. Pilen visar var älgen är.',h3:'Sikta framför älgen så att kulan och älgen möts. Tryck på skärmen för att skjuta – ett skott per älg.',h4:'Träff i hjärta/lungor ger 5 eller 4 poäng. Annan träff i kroppen är ett skadskott (1 poäng). 10 älgar per jakt, och de blir snabbare och längre bort.',
@@ -236,7 +236,9 @@ function resize(){ZOOM=+S.zoom||6;DPR=Math.min(2,devicePixelRatio||1);W=innerWid
 addEventListener('resize',resize);
 let G=null,raf=0;const mouse={tx:0,ty:0,lx:null,ly:null,has:false};
 const MSENS=.01; // degrees per mouse pixel (the scope magnifies, so keep it gentle)
+function lockMouse(){if(!play.requestPointerLock||matchMedia('(pointer:coarse)').matches)return;try{const r=play.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 async function start(){
+  $('play').classList.add('on');lockMouse(); // capture the mouse on the Start click, so the first click in the game fires
   await askSensors();lockAwake();resize();
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   G={n:0,res:[],lvl:level(),phase:'wait',ref:{yaw:0,pitch:0},mx:{yaw:0,pitch:0,vy:0,vp:0},flash:null,trees:makeTrees()};
@@ -423,8 +425,8 @@ const play=$('play');
 play.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
   if(useMouse){mouse.lx=e.clientX;mouse.ly=e.clientY;mouse.has=true;
     if(e.pointerType==='mouse'){
-      // first click captures the mouse so it can't run off the screen edge; later clicks shoot
-      if(!document.pointerLockElement&&play.requestPointerLock){try{const r=play.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}return}
+      // capture the mouse (if it isn't already) so it can't run off the screen edge, and shoot
+      if(!document.pointerLockElement)lockMouse();
       trigger()}
     return}
   trigger()});
