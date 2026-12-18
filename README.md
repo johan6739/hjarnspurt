@@ -4,4 +4,6 @@ Brain-training minigames in Swedish, Finnish, English and German. Fourteen games
 
 Play: open `index.html` in a browser, or via GitHub Pages.
 
+**Stadig hand** (`sikta/`): a steady-hand shooting challenge that aims with the phone's gyroscope. Open https://johan6739.github.io/hjarnspurt/sikta/ on a phone.
+
 Prompted by Johan · made by Claude
