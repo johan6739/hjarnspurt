@@ -74,8 +74,8 @@ th{color:var(--soft);font-weight:700}
 'use strict';
 const L={
 sv:{title:'Stadig hand',sub:'Sikta med hela telefonen. Hårkorset står still – det är du som rör dig. Ju stadigare hand, desto bättre träff.',
- how:'Så spelar du',h1:'Håll telefonen framför dig som en kikare (stående).',h2:'Vrid och luta telefonen tills hårkorset ligger på tavlan.',h3:'Håll stilla och tryck var som helst på skärmen för att skjuta. Ett ryck i avtryckaren syns!',h4:'10 skott per serie. Tavlan blir mindre och börjar röra sig för varje skott.',
- diff:'Svårighet',d_easy:'Lätt',d_normal:'Normal',d_hard:'Svår',start:'Starta',level:'Nivå',plays:'Spelade serier',best:'Bästa serie',
+ how:'Så spelar du',h1:'Luta: håll telefonen bekvämt och luta åt sidan och framåt/bakåt. Vrid: håll den som en kikare och vänd dig mot tavlan.',h2:'Styr tills hårkorset ligger på tavlan.',h3:'Håll stilla och tryck var som helst på skärmen för att skjuta. Ett ryck i avtryckaren syns!',h4:'10 skott per serie. Tavlan blir mindre och börjar röra sig för varje skott.',
+ diff:'Svårighet',ctl:'Styrning',c_tilt:'Luta',c_turn:'Vrid (kikare)',d_easy:'Lätt',d_normal:'Normal',d_hard:'Svår',start:'Starta',level:'Nivå',plays:'Spelade serier',best:'Bästa serie',
  nosens:'Ingen rörelsesensor hittades. Använd musen (eller dra med fingret) och klicka / Skjut-knappen.',sensHint:'Rörelsesensorn används. Se till att skärmen inte är låst i liggande läge.',
  shot:'Skott',tap:'Tryck för att skjuta',click:'Klicka eller tryck mellanslag för att skjuta',find:'Hitta tavlan – följ pilen',fire:'Skjut',quit:'Avsluta',miss:'Bom!',timeout:'Tiden tog slut',
  results:'Resultat',total:'Poäng',avg:'Snitt per skott',group:'Spridning',sway:'Darrning före skott',jerk:'Avtryckarryck',aimT:'Siktetid',
@@ -84,8 +84,8 @@ sv:{title:'Stadig hand',sub:'Sikta med hela telefonen. Hårkorset står still �
  tipJerk:'Tips: Ditt avtryck rycker mer än du darrar. Tryck mjukare, eller använd tummen nära kanten.',tipSway:'Tips: Darrningen är din största fiende. Andas ut och skjut i andningspausen.',
  colShot:'Skott',colPts:'Poäng',colSway:'Darrning',colJerk:'Ryck',colTime:'Tid',newBest:'Nytt rekord!',deg:'°',sec:'s',back:'← Hjärnspurt'},
 fi:{title:'Vakaa käsi',sub:'Tähtää koko puhelimella. Tähtäin pysyy paikallaan – sinä liikut. Mitä vakaampi käsi, sitä parempi osuma.',
- how:'Näin pelaat',h1:'Pidä puhelinta edessäsi kuin kiikaria (pystyssä).',h2:'Käännä ja kallista puhelinta, kunnes tähtäin on taulun päällä.',h3:'Pysy paikallasi ja napauta mihin tahansa ampuaksesi. Liipaisimen nykäisy näkyy!',h4:'10 laukausta sarjassa. Taulu pienenee ja alkaa liikkua joka laukauksella.',
- diff:'Vaikeus',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',start:'Aloita',level:'Taso',plays:'Pelatut sarjat',best:'Paras sarja',
+ how:'Näin pelaat',h1:'Kallista: pidä puhelinta mukavasti ja kallista sivulle ja eteen/taakse. Käännä: pidä sitä kuin kiikaria ja käänny taulua kohti.',h2:'Ohjaa, kunnes tähtäin on taulun päällä.',h3:'Pysy paikallasi ja napauta mihin tahansa ampuaksesi. Liipaisimen nykäisy näkyy!',h4:'10 laukausta sarjassa. Taulu pienenee ja alkaa liikkua joka laukauksella.',
+ diff:'Vaikeus',ctl:'Ohjaus',c_tilt:'Kallista',c_turn:'Käännä (kiikari)',d_easy:'Helppo',d_normal:'Normaali',d_hard:'Vaikea',start:'Aloita',level:'Taso',plays:'Pelatut sarjat',best:'Paras sarja',
  nosens:'Liikeanturia ei löytynyt. Käytä hiirtä (tai vedä sormella) ja klikkaa / Ammu-painiketta.',sensHint:'Liikeanturi on käytössä. Varmista, ettei näyttö ole lukittu vaakatasoon.',
  shot:'Laukaus',tap:'Napauta ampuaksesi',click:'Klikkaa tai paina välilyöntiä ampuaksesi',find:'Etsi taulu – seuraa nuolta',fire:'Ammu',quit:'Lopeta',miss:'Ohi!',timeout:'Aika loppui',
  results:'Tulokset',total:'Pisteet',avg:'Keskiarvo / laukaus',group:'Hajonta',sway:'Tärinä ennen laukausta',jerk:'Liipaisimen nykäys',aimT:'Tähtäysaika',
@@ -94,8 +94,8 @@ fi:{title:'Vakaa käsi',sub:'Tähtää koko puhelimella. Tähtäin pysyy paikall
  tipJerk:'Vinkki: Liipaisu nykäisee enemmän kuin käsi tärisee. Napauta pehmeämmin.',tipSway:'Vinkki: Tärinä on suurin vihollisesi. Hengitä ulos ja ammu hengitystauolla.',
  colShot:'Laukaus',colPts:'Pisteet',colSway:'Tärinä',colJerk:'Nykäys',colTime:'Aika',newBest:'Uusi ennätys!',deg:'°',sec:'s',back:'← Aivospurtti'},
 en:{title:'Steady Hand',sub:'Aim with the whole phone. The crosshair stays still – you are the one moving. The steadier your hand, the better your hit.',
- how:'How to play',h1:'Hold the phone in front of you like binoculars (upright).',h2:'Turn and tilt the phone until the crosshair is on the target.',h3:'Hold still and tap anywhere on the screen to shoot. A jerky trigger shows!',h4:'10 shots per series. The target shrinks and starts moving with every shot.',
- diff:'Difficulty',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',start:'Start',level:'Level',plays:'Series played',best:'Best series',
+ how:'How to play',h1:'Tilt: hold the phone comfortably and tilt it sideways and forward/back. Turn: hold it like binoculars and turn towards the target.',h2:'Steer until the crosshair is on the target.',h3:'Hold still and tap anywhere on the screen to shoot. A jerky trigger shows!',h4:'10 shots per series. The target shrinks and starts moving with every shot.',
+ diff:'Difficulty',ctl:'Control',c_tilt:'Tilt',c_turn:'Turn (binoculars)',d_easy:'Easy',d_normal:'Normal',d_hard:'Hard',start:'Start',level:'Level',plays:'Series played',best:'Best series',
  nosens:'No motion sensor found. Use the mouse (or drag a finger) and click / the Shoot button.',sensHint:'Using the motion sensor. Make sure the screen is not locked in landscape.',
  shot:'Shot',tap:'Tap to shoot',click:'Click or press Space to shoot',find:'Find the target – follow the arrow',fire:'Shoot',quit:'Quit',miss:'Miss!',timeout:'Time ran out',
  results:'Results',total:'Score',avg:'Average per shot',group:'Group size',sway:'Sway before shot',jerk:'Trigger jerk',aimT:'Aim time',
@@ -104,8 +104,8 @@ en:{title:'Steady Hand',sub:'Aim with the whole phone. The crosshair stays still
  tipJerk:'Tip: Your trigger tap moves the phone more than your sway. Tap more softly.',tipSway:'Tip: Sway is your main enemy. Breathe out and shoot in the pause.',
  colShot:'Shot',colPts:'Points',colSway:'Sway',colJerk:'Jerk',colTime:'Time',newBest:'New record!',deg:'°',sec:'s',back:'← Brain Sprint'},
 de:{title:'Ruhige Hand',sub:'Ziele mit dem ganzen Handy. Das Fadenkreuz steht still – du bewegst dich. Je ruhiger die Hand, desto besser der Treffer.',
- how:'So wird gespielt',h1:'Halte das Handy wie ein Fernglas vor dich (hochkant).',h2:'Dreh und neige das Handy, bis das Fadenkreuz auf der Scheibe liegt.',h3:'Halte still und tippe irgendwo auf den Bildschirm, um zu schießen. Ein Verreißen sieht man!',h4:'10 Schuss pro Serie. Die Scheibe wird mit jedem Schuss kleiner und beginnt sich zu bewegen.',
- diff:'Schwierigkeit',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',start:'Start',level:'Stufe',plays:'Gespielte Serien',best:'Beste Serie',
+ how:'So wird gespielt',h1:'Neigen: halte das Handy bequem und neige es seitlich und nach vorn/hinten. Drehen: halte es wie ein Fernglas und dreh dich zur Scheibe.',h2:'Steuere, bis das Fadenkreuz auf der Scheibe liegt.',h3:'Halte still und tippe irgendwo auf den Bildschirm, um zu schießen. Ein Verreißen sieht man!',h4:'10 Schuss pro Serie. Die Scheibe wird mit jedem Schuss kleiner und beginnt sich zu bewegen.',
+ diff:'Schwierigkeit',ctl:'Steuerung',c_tilt:'Neigen',c_turn:'Drehen (Fernglas)',d_easy:'Leicht',d_normal:'Normal',d_hard:'Schwer',start:'Start',level:'Stufe',plays:'Gespielte Serien',best:'Beste Serie',
  nosens:'Kein Bewegungssensor gefunden. Nimm die Maus (oder zieh mit dem Finger) und klicke / den Schießen-Knopf.',sensHint:'Bewegungssensor aktiv. Achte darauf, dass der Bildschirm nicht im Querformat gesperrt ist.',
  shot:'Schuss',tap:'Tippen zum Schießen',click:'Klicken oder Leertaste zum Schießen',find:'Finde die Scheibe – folge dem Pfeil',fire:'Schießen',quit:'Beenden',miss:'Daneben!',timeout:'Zeit abgelaufen',
  results:'Ergebnis',total:'Punkte',avg:'Schnitt pro Schuss',group:'Streuung',sway:'Zittern vor dem Schuss',jerk:'Abzugsfehler',aimT:'Zielzeit',
@@ -122,7 +122,7 @@ en:'<svg viewBox="0 0 60 30"><clipPath id="uk"><path d="M30 15h30v15zv15H0zH0V0z
 de:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#c8102e"/><rect y="2" width="9" height="2" fill="#fff"/></svg>'
 };
 const KEY='stadighand.v1';
-let S={lang:'sv',diff:'normal',plays:{},best:{},hist:[]};
+let S={lang:'sv',diff:'normal',ctl:'tilt',plays:{},best:{},hist:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const t=k=>(L[S.lang]||L.sv)[k]??L.en[k]??k;
@@ -148,7 +148,13 @@ addEventListener('deviceorientation',e=>{
   const bx=-(ca*sg+sa*sb*cg),by=-(sa*sg-ca*sb*cg),bz=-(cb*cg);
   const head=Math.atan2(bx,by)/D2R,pitch=Math.asin(Math.max(-1,Math.min(1,bz)))/D2R;
   if(lastHead!=null){let d=head-lastHead;if(d>180)d-=360;if(d<-180)d+=360;view.yaw+=d}
-  lastHead=head;view.pitch=pitch;
+  lastHead=head;
+  if(S.ctl==='turn'){view.pitch=pitch;return}
+  // tilt control: tilt right = aim right, tip the top away = aim up (like rolling a ball)
+  const an=(((screen.orientation&&screen.orientation.angle)||window.orientation||0)%360+360)%360;
+  let x=e.gamma,y=-e.beta;
+  if(an===90){x=e.beta;y=e.gamma}else if(an===270){x=-e.beta;y=-e.gamma}else if(an===180){x=-e.gamma;y=e.beta}
+  view.yaw=x;view.pitch=y;
   if(!gyroSeen&&(e.alpha||e.beta||e.gamma))gyroSeen=true;
 });
 async function askSensors(){
@@ -166,6 +172,7 @@ function menu(){
   <nav class="flags" aria-label="Språk / Kieli / Language / Sprache">${LANGS.map(([c,n])=>`<button class="flag" data-l="${c}" aria-pressed="${S.lang===c}">${FLAG[c]}<span>${n}</span></button>`).join('')}</nav>
   <h1>🎯 ${t('title')}</h1><p>${t('sub')}</p>
   <div class="diff" role="group" aria-label="${t('diff')}"><span>${t('diff')}</span>${['easy','normal','hard'].map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${t('d_'+d)}</button>`).join('')}</div>
+  <div class="diff" role="group" aria-label="${t('ctl')}"><span>${t('ctl')}</span>${['tilt','turn'].map(d=>`<button data-c="${d}" aria-pressed="${S.ctl===d}">${t('c_'+d)}</button>`).join('')}</div>
   <p class="credit">Prompted by Johan · made by Claude</p><a class="back" href="../">${t('back')}</a></div></header>
   <main class="wrap">
   <button class="go" id="go">${t('start')} ▶</button>
@@ -176,7 +183,8 @@ function menu(){
   <div class="card"><h2>${t('how')}</h2><ol class="how"><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ol>
   <p class="note" id="sensNote"></p></div></main>`;
   app.querySelectorAll('.flag').forEach(x=>x.onclick=()=>{S.lang=x.dataset.l;save();menu()});
-  app.querySelectorAll('.diff button').forEach(x=>x.onclick=()=>{S.diff=x.dataset.d;save();menu()});
+  app.querySelectorAll('.diff button[data-d]').forEach(x=>x.onclick=()=>{S.diff=x.dataset.d;save();menu()});
+  app.querySelectorAll('.diff button[data-c]').forEach(x=>x.onclick=()=>{S.ctl=x.dataset.c;save();menu()});
   $('go').onclick=start;
   $('sensNote').textContent=gyroSeen?t('sensHint'):'';
 }
